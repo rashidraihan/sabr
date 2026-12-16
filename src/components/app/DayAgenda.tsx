@@ -1,0 +1,169 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { ChevronDown } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { QuickAdd } from "@/components/app/QuickAdd";
+import { TaskRow } from "@/components/app/TaskRow";
+import { CATEGORIES, type CategoryId } from "@/lib/categories";
+import { useCheckIn } from "@/hooks/use-check-in";
+import { completionsQuery, tasksQuery, timeLogsQuery, type Task } from "@/lib/data";
+import { completionRate, isOnDay } from "@/lib/stats";
+import { cn } from "@/lib/utils";
+
+export function useDayItems(day: string, today: string) {
+  const { data: tasks } = useSuspenseQuery(tasksQuery);
+  const { data: completions } = useSuspenseQuery(completionsQuery);
+  const byTask = useMemo(() => {
+    const m = new Map<string, Set<string>>();
+    for (const c of completions) {
+      if (!m.has(c.task_id)) m.set(c.task_id, new Set());
+      m.get(c.task_id)!.add(c.completed_on);
+    }
+    return m;
+  }, [completions]);
+  const items = tasks.filter((t) => isOnDay(t, byTask.get(t.id) ?? new Set(), day, today));
+  const isDone = (t: Task) => byTask.get(t.id)?.has(day) ?? false;
+  const done = items.filter(isDone).length;
+  return {
+    items,
+    isDone,
+    done,
+    total: items.length,
+    pct: completionRate(done, items.length),
+    byTask,
+  };
+}
+
+export function DayAgenda({ day, today }: { day: string; today: string }) {
+  const { data: logs } = useSuspenseQuery(timeLogsQuery);
+  const checkIn = useCheckIn();
+  const [filter, setFilter] = useState<CategoryId | "all">("all");
+  const [showDone, setShowDone] = useState(day !== today);
+  const { items, isDone } = useDayItems(day, today);
+  const locked = day > today;
+
+  const seconds = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const l of logs)
+      if (l.logged_on === day) m.set(l.task_id, (m.get(l.task_id) ?? 0) + l.duration_seconds);
+    return m;
+  }, [logs, day]);
+
+  const visible = items.filter((t) => filter === "all" || t.category === filter);
+  const habits = visible.filter((t) => t.kind === "habit");
+  const openTasks = visible.filter((t) => t.kind === "task" && !isDone(t));
+  const doneTasks = visible.filter((t) => t.kind === "task" && isDone(t));
+
+  const row = (t: Task) => (
+    <TaskRow
+      key={t.id}
+      task={t}
+      today={today}
+      locked={locked}
+      done={isDone(t)}
+      seconds={seconds.get(t.id) ?? 0}
+      onToggle={(done) => checkIn(t.id, day, done)}
+    />
+  );
+
+  return (
+    <div className="space-y-4">
+      <QuickAdd defaultCategory={filter} day={day} today={today} />
+
+      <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
+        {[{ id: "all" as const, label: "All", dot: "" }, ...CATEGORIES].map((c) => (
+          <button
+            key={c.id}
+            onClick={() => setFilter(c.id)}
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+              filter === c.id
+                ? "border-foreground/20 bg-foreground text-background"
+                : "bg-card text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {c.id !== "all" && <span className={cn("size-1.5 rounded-full", c.dot)} />}
+            {c.label}
+          </button>
+        ))}
+      </div>
+
+      {items.length === 0 ? (
+        <div className="rounded-2xl border border-dashed p-10 text-center">
+          <p className="font-medium">
+            {day < today
+              ? "Nothing recorded this day."
+              : day > today
+                ? "Nothing planned yet."
+                : "A blank page."}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {day < today
+              ? "Habits you add from now on will show up on each day."
+              : "Add a task above, or start a habit on the Habits tab."}
+          </p>
+          {day >= today && (
+            <Link
+              to="/habits"
+              className="mt-3 inline-block text-sm font-medium text-primary hover:underline"
+            >
+              Go to Habits
+            </Link>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {locked && (
+            <p className="px-1 text-xs text-muted-foreground">
+              Planned items — you can check them off on the day.
+            </p>
+          )}
+          {habits.length > 0 && (
+            <List title="Habits" count={`${habits.filter(isDone).length}/${habits.length}`}>
+              {habits.map(row)}
+            </List>
+          )}
+          {openTasks.length > 0 && (
+            <List title={day > today ? "Planned tasks" : "Tasks"} count={String(openTasks.length)}>
+              {openTasks.map(row)}
+            </List>
+          )}
+          {doneTasks.length > 0 && (
+            <div>
+              <button
+                onClick={() => setShowDone((s) => !s)}
+                className="flex items-center gap-1.5 px-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+              >
+                <ChevronDown
+                  className={cn("size-4 transition-transform", !showDone && "-rotate-90")}
+                />{" "}
+                Completed ({doneTasks.length})
+              </button>
+              {showDone && (
+                <ul className="mt-2 divide-y overflow-hidden rounded-2xl border bg-card">
+                  {doneTasks.map(row)}
+                </ul>
+              )}
+            </div>
+          )}
+          {visible.length === 0 && (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Nothing in this category.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function List({ title, count, children }: { title: string; count: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-2 flex items-center justify-between px-1 text-sm font-medium text-muted-foreground">
+        {title} <span className="font-mono text-xs tabular">{count}</span>
+      </h2>
+      <ul className="divide-y overflow-hidden rounded-2xl border bg-card">{children}</ul>
+    </section>
+  );
+}

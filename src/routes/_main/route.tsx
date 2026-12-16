@@ -1,0 +1,87 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link, Outlet, useLocation, useRouter } from "@tanstack/react-router";
+import { BarChart3, CalendarCheck2, CalendarDays, Grid3x3, Swords } from "lucide-react";
+import { useEffect } from "react";
+import { HabitProof } from "@/components/app/HabitProof";
+import { Logo } from "@/components/app/Logo";
+import { ReminderWatcher } from "@/components/app/ReminderWatcher";
+import { Splash } from "@/components/app/Splash";
+import { ThemeToggle } from "@/components/app/ThemeToggle";
+import { TimeLeft } from "@/components/app/TimeLeft";
+import { DB_KEY } from "@/lib/data";
+import { subscribeDB } from "@/lib/store";
+
+// Data lives on the device, so these pages render in the browser only.
+export const Route = createFileRoute("/_main")({
+  ssr: false,
+  component: AppLayout,
+});
+
+// `section` picks the tab's own colour (see "Section colours" in styles.css).
+const NAV = [
+  { to: "/today", label: "Today", icon: CalendarCheck2, section: "today" },
+  { to: "/habits", label: "Habits", icon: Swords, section: "habits" },
+  { to: "/calendar", label: "Calendar", icon: CalendarDays, section: "calendar" },
+  { to: "/streaks", label: "Streaks", icon: Grid3x3, section: "streaks" },
+  { to: "/stats", label: "Profile", icon: BarChart3, section: "profile" },
+] as const;
+
+function AppLayout() {
+  const qc = useQueryClient();
+  const router = useRouter();
+  const { pathname } = useLocation();
+  const section = NAV.find((n) => pathname.startsWith(n.to))?.section ?? "today";
+  useEffect(() => {
+    // Fetch every tab's code up front so the first tap switches without a pause.
+    for (const n of NAV) void router.preloadRoute({ to: n.to }).catch(() => {});
+    void navigator.storage?.persist?.().catch(() => {});
+    // Keep other open tabs in sync.
+    return subscribeDB(() => void qc.invalidateQueries({ queryKey: DB_KEY }));
+  }, [qc, router]);
+
+  return (
+    <div data-section={section} className="min-h-screen pb-20 md:pb-0">
+      <Splash />
+      <HabitProof />
+      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
+          <Link to="/today">
+            <Logo />
+          </Link>
+          <nav className="hidden items-center gap-1 md:flex">
+            {NAV.map(({ to, label, icon: Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                activeProps={{ className: "bg-accent !text-accent-foreground" }}
+              >
+                <Icon className="size-4" /> {label}
+              </Link>
+            ))}
+          </nav>
+          <ThemeToggle compact />
+        </div>
+        <TimeLeft />
+      </header>
+      <main className="mx-auto max-w-3xl px-4 py-5">
+        <Outlet />
+      </main>
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur md:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-5">
+          {NAV.map(({ to, label, icon: Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              className="flex flex-col items-center gap-0.5 py-2.5 text-[10.5px] font-medium text-muted-foreground"
+              activeProps={{ className: "!text-primary" }}
+            >
+              <Icon className="size-5" /> {label}
+            </Link>
+          ))}
+        </div>
+      </nav>
+      <ReminderWatcher />
+    </div>
+  );
+}

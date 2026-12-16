@@ -1,0 +1,137 @@
+// Backup = one JSON file with all data and voice memo audio.
+// It can be locked with a password, saved anywhere, and restored (merged) later.
+import { base64ToBlob, blobToBase64, getAudio, putAudio } from "./audio-store";
+import { isLocked, lockText, unlockText } from "./crypto";
+import { mergeDB, normalizeDB, readDB, updateDB, writeDB } from "./store";
+
+type BackupFile = {
+  app: "sabrmark";
+  version: 1;
+  exported_at: string;
+  data: ReturnType<typeof readDB>;
+  audio: Record<string, { mime: string; base64: string }>;
+};
+
+const UNDO_KEY = "daymark-before-restore";
+
+export class PasswordNeeded extends Error {
+  constructor() {
+    super("This backup is locked with a password");
+  }
+}
+
+function fileName() {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `sabrmark-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+}
+
+/** Builds the backup text, locked when a password is given. */
+export async function buildBackup(password?: string): Promise<{ name: string; text: string }> {
+  const data = readDB();
+  const audio: BackupFile["audio"] = {};
+  for (const n of data.voice_notes) {
+    const blob = await getAudio(n.audio_key).catch(() => undefined);
+    if (blob) audio[n.audio_key] = { mime: n.mime, base64: await blobToBase64(blob) };
+  }
+  const payload: BackupFile = {
+    app: "sabrmark",
+    version: 1,
+    exported_at: new Date().toISOString(),
+    data,
+    audio,
+  };
+  let text = JSON.stringify(payload);
+  if (password) text = JSON.stringify(await lockText(text, password));
+  return { name: fileName(), text };
+}
+
+export function markBackedUp() {
+  updateDB((db) => ({
+    ...db,
+    profile: { ...db.profile, last_backup_at: new Date().toISOString() },
+  }));
+}
+
+function asFile(b: { name: string; text: string }) {
+  return new File([b.text], b.name, { type: "application/json" });
+}
+
+export function canShareFiles() {
+  try {
+    const probe = new File(["x"], "x.json", { type: "application/json" });
+    return typeof navigator.canShare === "function" && navigator.canShare({ files: [probe] });
+  } catch {
+    return false;
+  }
+}
+
+/** Opens the phone's share menu (Google Drive, Dropbox, Files…). */
+export async function shareBackup(password?: string) {
+  const file = asFile(await buildBackup(password));
+  await navigator.share({ files: [file], title: "Sabrmark backup" });
+  markBackedUp();
+}
+
+/** Saves the backup file to this device. */
+export async function downloadBackup(password?: string) {
+  const file = asFile(await buildBackup(password));
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  markBackedUp();
+}
+
+/** Reads a backup. Throws PasswordNeeded for a locked file without a password. */
+export async function openBackup(text: string, password?: string): Promise<BackupFile> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error("That file isn't a Sabrmark backup");
+  }
+  if (isLocked(parsed)) {
+    if (!password) throw new PasswordNeeded();
+    return openBackup(await unlockText(parsed, password));
+  }
+  const b = parsed as Partial<BackupFile>;
+  // Files written before the app was renamed carry the old marker and still restore.
+  if ((b.app !== "sabrmark" && b.app !== "daymark") || !b.data)
+    throw new Error("That file isn't a Sabrmark backup");
+  return b as BackupFile;
+}
+
+/** Merges a backup into this device. Keeps a copy of the current data so it can be undone. */
+export async function applyBackup(b: BackupFile) {
+  const incoming = normalizeDB(b.data);
+  let canUndo = true;
+  try {
+    localStorage.setItem(UNDO_KEY, JSON.stringify(readDB()));
+  } catch {
+    canUndo = false;
+  }
+  for (const [key, a] of Object.entries(b.audio ?? {})) {
+    await putAudio(key, base64ToBlob(a.base64, a.mime)).catch(() => {});
+  }
+  updateDB((db) => mergeDB(db, incoming));
+  return {
+    canUndo,
+    tasks: incoming.tasks.length,
+    completions: incoming.completions.length,
+    logs: incoming.time_logs.length,
+  };
+}
+
+/** Puts back the data from just before the last restore. */
+export function undoRestore(): boolean {
+  const raw = localStorage.getItem(UNDO_KEY);
+  if (!raw) return false;
+  writeDB(normalizeDB(JSON.parse(raw)));
+  localStorage.removeItem(UNDO_KEY);
+  return true;
+}
