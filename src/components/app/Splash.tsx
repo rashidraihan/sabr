@@ -1,28 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import samurai from "@/assets/opening/samurai-blossom-940.webp.asset.json";
-import desert from "@/assets/opening/desert-warrior-940.webp.asset.json";
-import rider from "@/assets/opening/green-rider-940.webp.asset.json";
-import cockpit from "@/assets/opening/cockpit-940.webp.asset.json";
-import storm from "@/assets/opening/storm-longship-940.webp.asset.json";
-import ghost from "@/assets/opening/ghost-940.webp.asset.json";
-import samuraiSmall from "@/assets/opening/samurai-blossom-480.webp.asset.json";
-import desertSmall from "@/assets/opening/desert-warrior-480.webp.asset.json";
-import riderSmall from "@/assets/opening/green-rider-480.webp.asset.json";
-import cockpitSmall from "@/assets/opening/cockpit-480.webp.asset.json";
-import stormSmall from "@/assets/opening/storm-longship-480.webp.asset.json";
-import ghostSmall from "@/assets/opening/ghost-480.webp.asset.json";
 import { Button } from "@/components/ui/button";
 import { profileQuery } from "@/lib/data";
 
 // Cinematic, faceless artwork; only one image loads per opening.
 const ART = [
-  { src: samurai.url, small: samuraiSmall.url, theme: "samurai", alt: "Armoured samurai beneath cherry blossoms with a pagoda and mountain behind" },
-  { src: desert.url, small: desertSmall.url, theme: "desert", alt: "Robed warrior with a curved sword in the desert beneath a date palm at sunset" },
-  { src: rider.url, small: riderSmall.url, theme: "rider", alt: "Armoured rider on horseback crossing an open green field" },
-  { src: cockpit.url, small: cockpitSmall.url, theme: "cockpit", alt: "Fighter pilot in a helmet inside a glowing jet cockpit at sunset" },
-  { src: storm.url, small: stormSmall.url, theme: "storm", alt: "Viking longship rowing through a storm at sea" },
-  { src: ghost.url, small: ghostSmall.url, theme: "ghost", alt: "Soldier in a skull mask holding a rifle in green-lit darkness" },
+  { src: "/opening/samurai-blossom-940.webp", small: "/opening/samurai-blossom-480.webp", theme: "samurai", alt: "Armoured samurai beneath cherry blossoms with a pagoda and mountain behind" },
+  { src: "/opening/desert-warrior-940.webp", small: "/opening/desert-warrior-480.webp", theme: "desert", alt: "Robed warrior with a curved sword in the desert beneath a date palm at sunset" },
+  { src: "/opening/green-rider-940.webp", small: "/opening/green-rider-480.webp", theme: "rider", alt: "Armoured rider on horseback crossing an open green field" },
+  { src: "/opening/cockpit-940.webp", small: "/opening/cockpit-480.webp", theme: "cockpit", alt: "Fighter pilot in a helmet inside a glowing jet cockpit at sunset" },
+  { src: "/opening/storm-longship-940.webp", small: "/opening/storm-longship-480.webp", theme: "storm", alt: "Viking longship rowing through a storm at sea" },
+  { src: "/opening/ghost-940.webp", small: "/opening/ghost-480.webp", theme: "ghost", alt: "Soldier in a skull mask holding a rifle in green-lit darkness" },
 ] as const;
 
 const SHOW_MS = 3200;

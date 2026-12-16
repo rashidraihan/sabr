@@ -4,11 +4,14 @@ on:
 permissions:
   contents: write
 env:
-  APP_URL: https://sabrmark.lovable.app
+  # Set in GitHub: Settings > Secrets and variables > Actions > Variables > APP_URL
+  APP_URL: ${{ vars.APP_URL }}
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Require APP_URL
+        run: test -n "$APP_URL" || { echo "Set the APP_URL repository variable to your deployed site URL"; exit 1; }
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

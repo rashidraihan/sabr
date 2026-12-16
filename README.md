@@ -1,43 +1,49 @@
 # Sabrmark
 
-Build a minimalist daily habit and productivity app inspired by Google Tasks' clean simplicity, designed as an installable mobile-friendly Progressive Web App (PWA).
-Key Requirements:
-1. Clean Tasks & Habits Dashboard
-- Minimalist task list with quick inline creation, checkboxes, and habit categories.
-- Daily goal completion progress bar showing percentage of completed items.
-- Top streak counter bar tracking consecutive daily check-ins.
-2. Rich Task Details & Tools
-- Integrated stopwatch and countdown timer inside each task to log working hours directly to that task.
-- AI voice notes: a microphone button that records short voice memos and uses AI transcription to save them as task notes.
-- Scheduled reminders and browser push notification support.
-3. GitHub-Style Streak Board
-- An interactive contribution heat map grid (like GitHub's activity board) displaying daily task completion density over the year.
-4. Profile & Time Analytics
-- Working hours chart tracking logged timer/stopwatch hours per day.
-- Granular date filters: Day, Week, Month, and Year views.
-- Overall personal stats: longest streak, total hours focused, and completion rates.
-5. Design & Infrastructure
-- Lightweight, distraction-free UI with dark and light mode.
-- Lovable Cloud backend for persistent user accounts, task data, and audio handling.
-- Mobile PWA configuration (manifest and icons) so users can install it on their home screens.
+A minimalist daily habit and task tracker, installable as a mobile-friendly PWA. All data stays on your device — no account needed.
 
-This project was built with [Lovable](https://lovable.dev).
+## Features
 
-## Build with Lovable
+- Today dashboard: quick add, checkboxes, categories, daily progress bar, streak bar
+- Task details: stopwatch and countdown that log time to the task, reminders and notifications
+- Voice notes with AI transcription
+- Streak heat map, hours chart (day / week / month / year), overall stats
+- Habits with goals, ranks and strength
+- Calendar view, dark / light mode
+- Backup and restore as a single JSON file (optional password lock, Mega upload)
+- Android app shell through Capacitor (see below)
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/748bf730-2e7c-4afd-9796-8cf59c8850f2).
+## Tech
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+TanStack Start, React 19, Tailwind CSS 4, shadcn/ui, Vite, Nitro.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requires [Bun](https://bun.sh) (or Node 22+ with npm).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+cp .env.example .env   # only needed for voice transcription
+bun run dev
 ```
+
+Other scripts: `bun run build`, `bun run test`, `bun run lint`.
+
+## Environment
+
+| Variable         | Where  | Purpose                                                      |
+| ---------------- | ------ | ------------------------------------------------------------ |
+| `OPENAI_API_KEY` | server | Voice-note transcription (`transcribeMemo`). Never expose it to the browser. |
+| `TRANSCRIBE_MODEL` | server | Optional. Defaults to `gpt-4o-mini-transcribe`.            |
+
+## Deploying
+
+`bun run build` uses Nitro, which detects Vercel, Netlify and Cloudflare automatically and otherwise builds a Node server in `.output/` (`node .output/server/index.mjs`). Force a target with `NITRO_PRESET=<preset>`. Set `OPENAI_API_KEY` in the host's environment variables.
+
+## Android app
+
+The `Build APK` GitHub Action wraps the deployed site in a Capacitor shell. Set the repository variable `APP_URL` (Settings → Secrets and variables → Actions → Variables) to your deployed URL, then run the workflow manually.
+
+## Opening artwork
+
+The opening screen images live in `public/opening/` (480px and 940px WebP for each of six images).
