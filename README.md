@@ -38,11 +38,11 @@ Other scripts: `bun run build`, `bun run test`, `bun run lint`.
 
 ## Deploying
 
-`bun run build` uses Nitro, which detects Vercel, Netlify and Cloudflare automatically and otherwise builds a Node server in `.output/` (`node .output/server/index.mjs`). Force a target with `NITRO_PRESET=<preset>`. Set `OPENAI_API_KEY` in the host's environment variables.
+`bun run build` (without `STATIC=1`) uses Nitro, which detects Vercel, Netlify and Cloudflare automatically and otherwise builds a Node server in `.output/` (`node .output/server/index.mjs`). Force a target with `NITRO_PRESET=<preset>`. Set `OPENAI_API_KEY` in the host's environment variables.
 
 ## Android app
 
-The `Build APK` GitHub Action wraps the deployed site in a Capacitor shell. Set the repository variable `APP_URL` (Settings → Secrets and variables → Actions → Variables) to your deployed URL, then run the workflow manually.
+No hosting needed: the `Build APK` GitHub Action builds the web app (`STATIC=1`, client-only) and bundles it inside a Capacitor Android shell. Run it from the repo's Actions tab (Build APK, then Run workflow); the APK appears under Releases. Everything works offline except voice-note transcription, which needs the server build and `OPENAI_API_KEY`.
 
 ## Opening artwork
 
