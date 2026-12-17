@@ -46,4 +46,4 @@ The `Build APK` GitHub Action wraps the deployed site in a Capacitor shell. Set 
 
 ## Opening artwork
 
-The opening screen images live in `public/opening/` (480px and 940px WebP for each of six images).
+The opening screen images live in `public/opening/` (480px and 940px WebP for each of four images: samurai, desert warrior, cockpit, ghost).

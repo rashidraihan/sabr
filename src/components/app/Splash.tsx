@@ -7,9 +7,7 @@ import { profileQuery } from "@/lib/data";
 const ART = [
   { src: "/opening/samurai-blossom-940.webp", small: "/opening/samurai-blossom-480.webp", theme: "samurai", alt: "Armoured samurai beneath cherry blossoms with a pagoda and mountain behind" },
   { src: "/opening/desert-warrior-940.webp", small: "/opening/desert-warrior-480.webp", theme: "desert", alt: "Robed warrior with a curved sword in the desert beneath a date palm at sunset" },
-  { src: "/opening/green-rider-940.webp", small: "/opening/green-rider-480.webp", theme: "rider", alt: "Armoured rider on horseback crossing an open green field" },
   { src: "/opening/cockpit-940.webp", small: "/opening/cockpit-480.webp", theme: "cockpit", alt: "Fighter pilot in a helmet inside a glowing jet cockpit at sunset" },
-  { src: "/opening/storm-longship-940.webp", small: "/opening/storm-longship-480.webp", theme: "storm", alt: "Viking longship rowing through a storm at sea" },
   { src: "/opening/ghost-940.webp", small: "/opening/ghost-480.webp", theme: "ghost", alt: "Soldier in a skull mask holding a rifle in green-lit darkness" },
 ] as const;
 
