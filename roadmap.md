@@ -52,7 +52,7 @@
 
 ## Round 8
 - [x] Rename the app to "Sabr" everywhere: opening screen, header, page titles, install manifest, backup file names
-- [x] Keep backups saved under the old name restorable (file marker + Mega folder)
+- [x] Keep backups saved under the old name restorable (file marker)
 
 ## Opening resolution and theme switching
 - [x] Adapt the six opening images to phone, tablet, and desktop screens without excessive zoom

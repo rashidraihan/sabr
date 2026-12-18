@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { downloadBackup, shareBackup } from "./backup";
+import { readDB } from "./store";
 
 type Win = { Capacitor?: unknown };
 const w = globalThis as unknown as { window: Win };
@@ -19,8 +20,10 @@ describe("backup in the Android app", () => {
   it("saves into Documents/Sabr", async () => {
     const writeFile = vi.fn().mockResolvedValue({ uri: "file:///x" });
     native({ writeFile });
-    const msg = await downloadBackup();
-    expect(msg).toMatch(/^Saved to Documents\/Sabr\/sabr-backup-.*\.json$/);
+    const { message, confirmed } = await downloadBackup();
+    expect(message).toMatch(/^Saved to Documents\/Sabr\/sabr-backup-.*\.json$/);
+    expect(confirmed).toBe(true);
+    expect(readDB().profile.last_backup_at).toBeTruthy();
     expect(writeFile).toHaveBeenCalledWith(
       expect.objectContaining({ directory: "DOCUMENTS", recursive: true, encoding: "utf8" }),
     );
@@ -34,15 +37,27 @@ describe("backup in the Android app", () => {
       .mockResolvedValue({ uri: "file:///cache/x.json" });
     const share = vi.fn().mockResolvedValue({});
     native({ writeFile }, { share });
-    expect(await downloadBackup()).toBe("Backup saved");
+    const result = await downloadBackup();
+    expect(result.confirmed).toBe(false);
+    expect(result.message).toMatch(/^Backup sent/);
     expect(share).toHaveBeenCalledWith(expect.objectContaining({ files: ["file:///cache/x.json"] }));
+  });
+
+  it("doesn't mark a backup done when the share menu is dismissed", async () => {
+    const before = readDB().profile.last_backup_at;
+    const writeFile = vi.fn().mockResolvedValue({ uri: "file:///cache/z.json" });
+    const share = vi.fn().mockRejectedValue(new Error("Share canceled"));
+    native({ writeFile }, { share });
+    await expect(shareBackup()).rejects.toThrow(/cancel/i);
+    expect(readDB().profile.last_backup_at).toBe(before);
   });
 
   it("shares a cached file through the share sheet", async () => {
     const writeFile = vi.fn().mockResolvedValue({ uri: "file:///cache/y.json" });
     const share = vi.fn().mockResolvedValue({});
     native({ writeFile }, { share });
-    await shareBackup();
+    const result = await shareBackup();
+    expect(result.confirmed).toBe(false);
     expect(writeFile).toHaveBeenCalledWith(expect.objectContaining({ directory: "CACHE" }));
     expect(share).toHaveBeenCalledOnce();
   });

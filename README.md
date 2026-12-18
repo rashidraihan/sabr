@@ -10,7 +10,7 @@ A minimalist daily habit and task tracker, installable as a mobile-friendly PWA.
 - Streak heat map, hours chart (day / week / month / year), overall stats
 - Habits with goals, ranks and strength
 - Calendar view, dark / light mode
-- Backup and restore as a single JSON file (optional password lock, Mega upload)
+- Backup and restore as a single JSON file: save to the phone or send to Google Drive, Dropbox and other cloud apps
 - Android app shell through Capacitor (see below)
 
 ## Tech

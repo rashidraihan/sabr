@@ -68,30 +68,37 @@ export function canShareFiles() {
   }
 }
 
-/** Opens the phone's share menu (Google Drive, Dropbox, Files…). */
-export async function shareBackup(password?: string) {
+export type BackupResult = {
+  message: string;
+  /** True only when the file is known to be saved. A share menu can't tell us that. */
+  confirmed: boolean;
+};
+
+const SENT = "Backup sent. Finish saving in the app you chose.";
+
+/** Opens the phone's share menu (Google Drive, Dropbox, Files…). Throws if it's dismissed. */
+export async function shareBackup(password?: string): Promise<BackupResult> {
   const b = await buildBackup(password);
   if (isNativeShell()) await shareTextFile(b.name, b.text, "Sabr backup");
   else await navigator.share({ files: [asFile(b)], title: "Sabr backup" });
-  markBackedUp();
+  return { message: SENT, confirmed: false };
 }
 
 /**
  * Saves the backup file to this device. In the Android app it goes to Documents/Sabr, or to
- * the share menu if the phone refuses that folder. Returns where it went, for the message.
+ * the share menu if the phone refuses that folder.
  */
-export async function downloadBackup(password?: string): Promise<string> {
+export async function downloadBackup(password?: string): Promise<BackupResult> {
   const b = await buildBackup(password);
   if (isNativeShell()) {
     try {
       const where = await saveTextToPhone(b.name, b.text);
       markBackedUp();
-      return `Saved to ${where}`;
+      return { message: `Saved to ${where}`, confirmed: true };
     } catch (e) {
       console.error("Saving to Documents failed, falling back to share", e);
       await shareTextFile(b.name, b.text, "Sabr backup");
-      markBackedUp();
-      return "Backup saved";
+      return { message: SENT, confirmed: false };
     }
   }
   const file = asFile(b);
@@ -104,7 +111,7 @@ export async function downloadBackup(password?: string): Promise<string> {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
   markBackedUp();
-  return "Backup file downloaded";
+  return { message: "Backup file downloaded", confirmed: true };
 }
 
 /** Reads a backup. Throws PasswordNeeded for a locked file without a password. */

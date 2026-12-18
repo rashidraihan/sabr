@@ -3,23 +3,19 @@ import { CloudUpload, Download, Share2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   applyBackup,
-  buildBackup,
   canShareFiles,
   downloadBackup,
-  markBackedUp,
   openBackup,
   PasswordNeeded,
   shareBackup,
   undoRestore,
 } from "@/lib/backup";
-import { loadLatestFromMega, saveToMega } from "@/lib/cloud/mega";
 import { isNativeShell, isShareCancel } from "@/lib/native-files";
 import { DB_KEY, profileQuery } from "@/lib/data";
 
-type Busy = "share" | "download" | "import" | "mega-save" | "mega-restore" | null;
+type Busy = "share" | "download" | "import" | null;
 
 export function BackupCard() {
   const qc = useQueryClient();
@@ -28,11 +24,6 @@ export function BackupCard() {
   const [busy, setBusy] = useState<Busy>(null);
   const [shareable, setShareable] = useState(false);
   const [native, setNative] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
-  const [megaEmail, setMegaEmail] = useState("");
-  const [megaPassword, setMegaPassword] = useState("");
-  const [megaCode, setMegaCode] = useState("");
-  const [needsCode, setNeedsCode] = useState(false);
   useEffect(() => {
     setShareable(canShareFiles());
     setNative(isNativeShell());
@@ -41,14 +32,13 @@ export function BackupCard() {
   async function run(kind: "share" | "download") {
     setBusy(kind);
     try {
-      let message = "Backup saved";
-      if (kind === "share") await shareBackup();
-      else message = await downloadBackup();
+      const result = kind === "share" ? await shareBackup() : await downloadBackup();
       await qc.invalidateQueries({ queryKey: DB_KEY });
-      toast.success(message);
+      if (result.confirmed) toast.success(result.message);
+      else toast(result.message);
     } catch (e) {
       const cancelled = (e instanceof DOMException && e.name === "AbortError") || isShareCancel(e);
-      if (!cancelled) toast.error("Couldn't create the backup");
+      if (!cancelled) toast.error("Couldn't create the backup. Try again.");
     } finally {
       setBusy(null);
     }
@@ -94,46 +84,6 @@ export function BackupCard() {
     }
   }
 
-  function closeMega() {
-    setMegaOpen(false);
-    setMegaPassword("");
-    setMegaCode("");
-    setNeedsCode(false);
-  }
-
-  async function runMega(kind: "mega-save" | "mega-restore") {
-    const login = { email: megaEmail, password: megaPassword, code: megaCode };
-    if (!login.email.trim() || !login.password) {
-      toast.error("Enter your Mega email and password");
-      return;
-    }
-    setBusy(kind);
-    try {
-      if (kind === "mega-save") {
-        const b = await buildBackup();
-        await saveToMega(login, b.name, b.text);
-        markBackedUp();
-        await qc.invalidateQueries({ queryKey: DB_KEY });
-        toast.success("Backup saved to your Mega");
-      } else {
-        const text = await loadLatestFromMega(login);
-        if (text === null) toast.error("No Sabr backup found in your Mega yet");
-        else await restoreText(text);
-      }
-      closeMega();
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : "Something went wrong";
-      if (msg === "NEEDS_CODE") {
-        setNeedsCode(true);
-        toast.error("Mega needs the code from your authenticator app");
-      } else {
-        toast.error(msg);
-      }
-    } finally {
-      setBusy(null);
-    }
-  }
-
   const last = profile.last_backup_at ? new Date(profile.last_backup_at) : null;
 
   return (
@@ -144,89 +94,39 @@ export function BackupCard() {
           Optional
         </span>
       </h2>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {shareable && (
-          <Button size="sm" onClick={() => run("share")} disabled={busy !== null}>
-            <Share2 className="size-4" /> {busy === "share" ? "Preparing…" : "Drive & more"}
-          </Button>
-        )}
-        <Button
-          size="sm"
-          variant={shareable ? "outline" : "default"}
-          onClick={() => run("download")}
-          disabled={busy !== null}
-        >
+      <div className={`mt-3 grid gap-2 ${shareable ? "grid-cols-2" : "grid-cols-1"}`}>
+        <Button size="sm" onClick={() => run("download")} disabled={busy !== null}>
           <Download className="size-4" />{" "}
           {busy === "download" ? "Preparing…" : native ? "Save to phone" : "Download file"}
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => input.current?.click()}
-          disabled={busy !== null}
-        >
-          <Upload className="size-4" /> {busy === "import" ? "Restoring…" : "Restore"}
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => (megaOpen ? closeMega() : setMegaOpen(true))}
-          disabled={busy !== null}
-        >
-          <CloudUpload className="size-4" /> Mega
-        </Button>
-        <input
-          ref={input}
-          type="file"
-          accept={native ? "*/*" : "application/json,.json"}
-          className="hidden"
-          onChange={(e) => onImport(e.target.files?.[0])}
-        />
+        {shareable && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => run("share")}
+            disabled={busy !== null}
+          >
+            <Share2 className="size-4" /> {busy === "share" ? "Preparing…" : "Cloud"}
+          </Button>
+        )}
       </div>
-
-      {megaOpen && (
-        <div className="mt-3 space-y-2 rounded-xl border bg-muted/40 p-3">
-          <p className="text-[11px] text-muted-foreground">
-            Signs in to Mega straight from this device. Your password is never saved.
-          </p>
-          <Input
-            type="email"
-            placeholder="Mega email"
-            value={megaEmail}
-            onChange={(e) => setMegaEmail(e.target.value)}
-            autoComplete="off"
-          />
-          <Input
-            type="password"
-            placeholder="Mega password"
-            value={megaPassword}
-            onChange={(e) => setMegaPassword(e.target.value)}
-            autoComplete="off"
-          />
-          {needsCode && (
-            <Input
-              inputMode="numeric"
-              placeholder="Two-factor code"
-              value={megaCode}
-              onChange={(e) => setMegaCode(e.target.value)}
-              autoComplete="one-time-code"
-            />
-          )}
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={() => runMega("mega-save")} disabled={busy !== null}>
-              {busy === "mega-save" ? "Uploading…" : "Save to Mega"}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => runMega("mega-restore")}
-              disabled={busy !== null}
-            >
-              {busy === "mega-restore" ? "Restoring…" : "Restore latest"}
-            </Button>
-          </div>
-        </div>
-      )}
+      <Button
+        size="sm"
+        variant="outline"
+        className="mt-2 w-full"
+        onClick={() => input.current?.click()}
+        disabled={busy !== null}
+      >
+        <Upload className="size-4" />{" "}
+        {busy === "import" ? "Restoring…" : native || shareable ? "Restore from Cloud" : "Restore"}
+      </Button>
+      <input
+        ref={input}
+        type="file"
+        accept={native ? "*/*" : "application/json,.json"}
+        className="hidden"
+        onChange={(e) => onImport(e.target.files?.[0])}
+      />
 
       <p className="mt-2 text-[11px] text-muted-foreground">
         {last
