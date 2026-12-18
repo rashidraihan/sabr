@@ -4,8 +4,36 @@
 export type MegaLogin = { email: string; password: string; code?: string };
 
 const FOLDER = "Sabr backups";
-// Backups saved before the app was renamed live in these older folders.
-const OLD_FOLDERS = ["Sabr backups", "Daymark backups"];
+
+// Matches backup files written under this and the older app names.
+const BACKUP_NAME = /^(sabr|sabrmark|daymark)-backup-.*\.json$/i;
+
+type NodeLike = {
+  name: string | null;
+  directory: boolean;
+  timestamp?: number;
+  parent?: NodeLike;
+};
+
+function inTrash(node: NodeLike, trash: NodeLike | undefined): boolean {
+  for (let p = node.parent; p; p = p.parent) if (p === trash) return true;
+  return false;
+}
+
+/**
+ * Picks the newest backup file in an account. Works from the flat list of every node, because
+ * the Mega library only attaches a file to its folder when the folder was listed first, so
+ * walking folder.children can miss files that are really there.
+ */
+export function newestBackup<T extends NodeLike>(nodes: T[], trash?: NodeLike): T | undefined {
+  return nodes
+    .filter((n) => !n.directory && typeof n.name === "string" && BACKUP_NAME.test(n.name))
+    .filter((n) => !inTrash(n, trash))
+    .sort(
+      (a, b) =>
+        (b.timestamp ?? 0) - (a.timestamp ?? 0) || (b.name ?? "").localeCompare(a.name ?? ""),
+    )[0];
+}
 
 async function open({ email, password, code }: MegaLogin) {
   const { Storage } = await import("megajs/dist/main.browser-es.mjs");
@@ -27,9 +55,10 @@ async function open({ email, password, code }: MegaLogin) {
 export async function saveToMega(login: MegaLogin, fileName: string, text: string) {
   const storage = await open(login);
   try {
-    const root = storage.root;
-    const folder =
-      root.children?.find((n) => n.directory && n.name === FOLDER) ?? (await root.mkdir(FOLDER));
+    const existing = Object.values(storage.files).find(
+      (n) => n.directory && n.name === FOLDER && !inTrash(n, storage.trash),
+    );
+    const folder = existing ?? (await storage.root.mkdir(FOLDER));
     const size = new TextEncoder().encode(text).byteLength;
     await folder.upload({ name: fileName, size }, text).complete;
   } finally {
@@ -37,18 +66,11 @@ export async function saveToMega(login: MegaLogin, fileName: string, text: strin
   }
 }
 
-/** Downloads the newest backup from the Sabr folder, or the older Sabr / Daymark ones. */
+/** Downloads the newest backup anywhere in the account (this and the older app names). */
 export async function loadLatestFromMega(login: MegaLogin): Promise<string | null> {
   const storage = await open(login);
   try {
-    const files = [FOLDER, ...OLD_FOLDERS]
-      .flatMap(
-        (name) =>
-          storage.root.children?.find((n) => n.directory && n.name === name)?.children ?? [],
-      )
-      .filter((n) => !n.directory && n.name.endsWith(".json"))
-      .sort((a, b) => (b.timestamp ?? 0) - (a.timestamp ?? 0));
-    const latest = files[0];
+    const latest = newestBackup(Object.values(storage.files), storage.trash);
     if (!latest) return null;
     return new TextDecoder().decode(await latest.downloadBuffer({}));
   } finally {

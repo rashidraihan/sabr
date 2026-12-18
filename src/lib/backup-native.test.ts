@@ -1,0 +1,49 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { downloadBackup, shareBackup } from "./backup";
+
+type Win = { Capacitor?: unknown };
+const w = globalThis as unknown as { window: Win };
+
+function native(fs: Record<string, unknown>, share: Record<string, unknown> = {}) {
+  w.window.Capacitor = {
+    isNativePlatform: () => true,
+    Plugins: { Filesystem: fs, Share: share },
+  };
+}
+
+afterEach(() => {
+  delete w.window.Capacitor;
+});
+
+describe("backup in the Android app", () => {
+  it("saves into Documents/Sabr", async () => {
+    const writeFile = vi.fn().mockResolvedValue({ uri: "file:///x" });
+    native({ writeFile });
+    const msg = await downloadBackup();
+    expect(msg).toMatch(/^Saved to Documents\/Sabr\/sabr-backup-.*\.json$/);
+    expect(writeFile).toHaveBeenCalledWith(
+      expect.objectContaining({ directory: "DOCUMENTS", recursive: true, encoding: "utf8" }),
+    );
+    expect(JSON.parse((writeFile.mock.calls[0]![0] as { data: string }).data).app).toBe("sabr");
+  });
+
+  it("falls back to the share sheet when Documents is refused", async () => {
+    const writeFile = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("Permission denied"))
+      .mockResolvedValue({ uri: "file:///cache/x.json" });
+    const share = vi.fn().mockResolvedValue({});
+    native({ writeFile }, { share });
+    expect(await downloadBackup()).toBe("Backup saved");
+    expect(share).toHaveBeenCalledWith(expect.objectContaining({ files: ["file:///cache/x.json"] }));
+  });
+
+  it("shares a cached file through the share sheet", async () => {
+    const writeFile = vi.fn().mockResolvedValue({ uri: "file:///cache/y.json" });
+    const share = vi.fn().mockResolvedValue({});
+    native({ writeFile }, { share });
+    await shareBackup();
+    expect(writeFile).toHaveBeenCalledWith(expect.objectContaining({ directory: "CACHE" }));
+    expect(share).toHaveBeenCalledOnce();
+  });
+});

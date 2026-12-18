@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import {
   applyBackup,
   buildBackup,
@@ -17,6 +16,7 @@ import {
   undoRestore,
 } from "@/lib/backup";
 import { loadLatestFromMega, saveToMega } from "@/lib/cloud/mega";
+import { isNativeShell, isShareCancel } from "@/lib/native-files";
 import { DB_KEY, profileQuery } from "@/lib/data";
 
 type Busy = "share" | "download" | "import" | "mega-save" | "mega-restore" | null;
@@ -27,39 +27,28 @@ export function BackupCard() {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [shareable, setShareable] = useState(false);
-  const [lock, setLock] = useState(false);
+  const [native, setNative] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [megaEmail, setMegaEmail] = useState("");
   const [megaPassword, setMegaPassword] = useState("");
   const [megaCode, setMegaCode] = useState("");
   const [needsCode, setNeedsCode] = useState(false);
-  useEffect(() => setShareable(canShareFiles()), []);
-
-  /** Asks for a password when the lock switch is on. Returns undefined to abort. */
-  function askPassword(): string | undefined {
-    if (!lock) return "";
-    const pw = window.prompt(
-      "Choose a password for this backup. You'll need it to restore — Sabr can't recover it for you.",
-    );
-    if (!pw) {
-      toast.error("Backup cancelled — no password given");
-      return undefined;
-    }
-    return pw;
-  }
+  useEffect(() => {
+    setShareable(canShareFiles());
+    setNative(isNativeShell());
+  }, []);
 
   async function run(kind: "share" | "download") {
-    const pw = askPassword();
-    if (pw === undefined) return;
     setBusy(kind);
     try {
-      if (kind === "share") await shareBackup(pw || undefined);
-      else await downloadBackup(pw || undefined);
+      let message = "Backup saved";
+      if (kind === "share") await shareBackup();
+      else message = await downloadBackup();
       await qc.invalidateQueries({ queryKey: DB_KEY });
-      toast.success(kind === "share" ? "Backup saved" : "Backup file downloaded");
+      toast.success(message);
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === "AbortError"))
-        toast.error("Couldn't create the backup");
+      const cancelled = (e instanceof DOMException && e.name === "AbortError") || isShareCancel(e);
+      if (!cancelled) toast.error("Couldn't create the backup");
     } finally {
       setBusy(null);
     }
@@ -118,16 +107,10 @@ export function BackupCard() {
       toast.error("Enter your Mega email and password");
       return;
     }
-    let pw = "";
-    if (kind === "mega-save") {
-      const chosen = askPassword();
-      if (chosen === undefined) return;
-      pw = chosen;
-    }
     setBusy(kind);
     try {
       if (kind === "mega-save") {
-        const b = await buildBackup(pw || undefined);
+        const b = await buildBackup();
         await saveToMega(login, b.name, b.text);
         markBackedUp();
         await qc.invalidateQueries({ queryKey: DB_KEY });
@@ -161,21 +144,10 @@ export function BackupCard() {
           Optional
         </span>
       </h2>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Sabr keeps everything on this device — no account needed. Save a backup file to Google
-        Drive, Mega, Dropbox or your device so you never lose your streaks, or to move to a new
-        phone.
-      </p>
-
-      <label className="mt-3 flex items-center gap-2 text-xs">
-        <Switch checked={lock} onCheckedChange={setLock} aria-label="Lock backup with a password" />
-        Lock with a password
-      </label>
-
       <div className="mt-3 flex flex-wrap gap-2">
         {shareable && (
           <Button size="sm" onClick={() => run("share")} disabled={busy !== null}>
-            <Share2 className="size-4" /> {busy === "share" ? "Preparing…" : "Save to a drive"}
+            <Share2 className="size-4" /> {busy === "share" ? "Preparing…" : "Drive & more"}
           </Button>
         )}
         <Button
@@ -184,7 +156,8 @@ export function BackupCard() {
           onClick={() => run("download")}
           disabled={busy !== null}
         >
-          <Download className="size-4" /> {busy === "download" ? "Preparing…" : "Download file"}
+          <Download className="size-4" />{" "}
+          {busy === "download" ? "Preparing…" : native ? "Save to phone" : "Download file"}
         </Button>
         <Button
           size="sm"
@@ -205,7 +178,7 @@ export function BackupCard() {
         <input
           ref={input}
           type="file"
-          accept="application/json,.json"
+          accept={native ? "*/*" : "application/json,.json"}
           className="hidden"
           onChange={(e) => onImport(e.target.files?.[0])}
         />
@@ -258,11 +231,7 @@ export function BackupCard() {
       <p className="mt-2 text-[11px] text-muted-foreground">
         {last
           ? `Last backup ${last.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}.`
-          : "No backup yet."}{" "}
-        {shareable
-          ? "“Save to a drive” opens your share menu — pick Drive, Dropbox or Files."
-          : "Upload the downloaded file to any drive."}{" "}
-        Restoring merges with what's here, and you can undo it right after.
+          : "No backup yet."}
       </p>
     </section>
   );

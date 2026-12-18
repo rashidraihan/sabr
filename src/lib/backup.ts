@@ -2,6 +2,7 @@
 // It can be locked with a password, saved anywhere, and restored (merged) later.
 import { base64ToBlob, blobToBase64, getAudio, putAudio } from "./audio-store";
 import { isLocked, lockText, unlockText } from "./crypto";
+import { isNativeShell, saveTextToPhone, shareTextFile } from "./native-files";
 import { mergeDB, normalizeDB, readDB, updateDB, writeDB } from "./store";
 
 type BackupFile = {
@@ -58,6 +59,7 @@ function asFile(b: { name: string; text: string }) {
 }
 
 export function canShareFiles() {
+  if (isNativeShell()) return true;
   try {
     const probe = new File(["x"], "x.json", { type: "application/json" });
     return typeof navigator.canShare === "function" && navigator.canShare({ files: [probe] });
@@ -68,14 +70,31 @@ export function canShareFiles() {
 
 /** Opens the phone's share menu (Google Drive, Dropbox, Files…). */
 export async function shareBackup(password?: string) {
-  const file = asFile(await buildBackup(password));
-  await navigator.share({ files: [file], title: "Sabr backup" });
+  const b = await buildBackup(password);
+  if (isNativeShell()) await shareTextFile(b.name, b.text, "Sabr backup");
+  else await navigator.share({ files: [asFile(b)], title: "Sabr backup" });
   markBackedUp();
 }
 
-/** Saves the backup file to this device. */
-export async function downloadBackup(password?: string) {
-  const file = asFile(await buildBackup(password));
+/**
+ * Saves the backup file to this device. In the Android app it goes to Documents/Sabr, or to
+ * the share menu if the phone refuses that folder. Returns where it went, for the message.
+ */
+export async function downloadBackup(password?: string): Promise<string> {
+  const b = await buildBackup(password);
+  if (isNativeShell()) {
+    try {
+      const where = await saveTextToPhone(b.name, b.text);
+      markBackedUp();
+      return `Saved to ${where}`;
+    } catch (e) {
+      console.error("Saving to Documents failed, falling back to share", e);
+      await shareTextFile(b.name, b.text, "Sabr backup");
+      markBackedUp();
+      return "Backup saved";
+    }
+  }
+  const file = asFile(b);
   const url = URL.createObjectURL(file);
   const a = document.createElement("a");
   a.href = url;
@@ -85,6 +104,7 @@ export async function downloadBackup(password?: string) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
   markBackedUp();
+  return "Backup file downloaded";
 }
 
 /** Reads a backup. Throws PasswordNeeded for a locked file without a password. */
