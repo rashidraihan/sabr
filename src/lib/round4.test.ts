@@ -93,6 +93,6 @@ describe("backup files", () => {
     expect(b.data.profile.display_name).toBe("Nahiar");
   });
   it("rejects a file that isn't a backup", async () => {
-    await expect(openBackup(file("notes"))).rejects.toThrow("isn't a Sabrmark backup");
+    await expect(openBackup(file("notes"))).rejects.toThrow("isn't a Sabr backup");
   });
 });

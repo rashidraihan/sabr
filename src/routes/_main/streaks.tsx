@@ -11,14 +11,14 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_main/streaks")({
   head: () => ({
     meta: [
-      { title: "Streak board — Sabrmark" },
+      { title: "Streak board — Sabr" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content: "Every year of daily check-ins on a contribution-style heat map, plus your busiest periods.",
       },
-      { property: "og:title", content: "Streak board — Sabrmark" },
+      { property: "og:title", content: "Streak board — Sabr" },
       {
         property: "og:description",
         content: "Every year of daily check-ins on a contribution-style heat map, plus your busiest periods.",

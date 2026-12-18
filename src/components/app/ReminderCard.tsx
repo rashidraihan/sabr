@@ -62,7 +62,7 @@ export function ReminderCard({ task }: { task: Task }) {
     if (r === "granted") toast.success("Notifications are on");
     else if (r === "denied") toast.error("Notifications are blocked in your browser settings");
     else if (r === "open-in-new-tab")
-      toast("Open Sabrmark in its own tab to turn on alerts", {
+      toast("Open Sabr in its own tab to turn on alerts", {
         description: "The editor preview can't ask for notification permission.",
       });
     else if (r === "unsupported") toast.error("This browser doesn't support notifications");
@@ -260,7 +260,7 @@ export function ReminderCard({ task }: { task: Task }) {
         {perm === "granted" ? (
           <>
             <BellRing className="size-4 text-primary" /> Notifications on — alerts show in your
-            notification bar or desktop pop-ups while Sabrmark is open or in the background.
+            notification bar or desktop pop-ups while Sabr is open or in the background.
           </>
         ) : perm === "denied" ? (
           <>

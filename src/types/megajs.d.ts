@@ -1,4 +1,4 @@
-// Minimal types for the parts of the Mega library Sabrmark uses (its own types don't load here).
+// Minimal types for the parts of the Mega library Sabr uses (its own types don't load here).
 declare module "megajs/dist/main.browser-es.mjs" {
   export interface MegaNode {
     name: string;

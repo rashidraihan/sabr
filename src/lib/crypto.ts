@@ -2,7 +2,7 @@
 // The password is never stored; without it the file can't be opened.
 
 export type LockedBackup = {
-  app: "sabrmark";
+  app: "sabr";
   locked: true;
   salt: string;
   iv: string;
@@ -53,7 +53,7 @@ export async function lockText(text: string, password: string): Promise<LockedBa
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(password, salt);
   const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text));
-  return { app: "sabrmark", locked: true, salt: toB64(salt), iv: toB64(iv), data: toB64(new Uint8Array(data)) };
+  return { app: "sabr", locked: true, salt: toB64(salt), iv: toB64(iv), data: toB64(new Uint8Array(data)) };
 }
 
 export async function unlockText(box: LockedBackup, password: string): Promise<string> {

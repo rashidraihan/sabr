@@ -40,11 +40,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_main/tasks/$taskId")({
   head: () => ({
     meta: [
-      { title: "Task — Sabrmark" },
+      { title: "Task — Sabr" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Task details, focus timer, voice notes and reminders." },
-      { property: "og:title", content: "Task — Sabrmark" },
+      { property: "og:title", content: "Task — Sabr" },
       {
         property: "og:description",
         content: "Task details, focus timer, voice notes and reminders.",

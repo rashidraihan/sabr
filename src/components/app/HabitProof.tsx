@@ -44,7 +44,7 @@ export function HabitProof() {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      toast.error("Sabrmark needs the microphone to check in a habit");
+      toast.error("Sabr needs the microphone to check in a habit");
       return;
     }
     const mimeType = pickMime();

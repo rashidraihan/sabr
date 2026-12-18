@@ -71,9 +71,9 @@ export function Splash() {
       <div className="opening-caption absolute inset-x-0 bottom-[9%] flex flex-col items-center px-6 text-center">
         <h1
           className="text-5xl font-black leading-none tracking-normal text-opening-accent sm:text-6xl md:text-7xl"
-          aria-label="Sabrmark"
+          aria-label="Sabr"
         >
-          SABRMARK
+          SABR
         </h1>
         {name && (
           <p className="mt-4 max-w-full break-words text-lg text-opening-foreground">

@@ -1,6 +1,6 @@
 export type ThemePref = "light" | "dark" | "system";
 const KEY = "daymark-theme";
-const THEME_EVENT = "sabrmark-theme-change";
+const THEME_EVENT = "sabr-theme-change";
 let transitionTimer: number | undefined;
 
 /** Inline, runs before paint so the page never flashes the wrong theme. */

@@ -79,7 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Sabrmark — Daily habits & focus" },
+      { title: "Sabr — Daily habits & focus" },
       {
         name: "description",
         content: "A calm daily habit and task tracker with streaks, focus timers and voice notes.",
@@ -87,8 +87,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#fbfaf6" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "apple-mobile-web-app-title", content: "Sabrmark" },
-      { property: "og:title", content: "Sabrmark — Daily habits & focus" },
+      { name: "apple-mobile-web-app-title", content: "Sabr" },
+      { property: "og:title", content: "Sabr — Daily habits & focus" },
       {
         property: "og:description",
         content: "A calm daily habit and task tracker with streaks, focus timers and voice notes.",

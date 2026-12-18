@@ -18,11 +18,11 @@ export const Route = createFileRoute("/_main/calendar")({
   }),
   head: () => ({
     meta: [
-      { title: "Calendar — Sabrmark" },
+      { title: "Calendar — Sabr" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Look back at past days and plan tasks for future dates." },
-      { property: "og:title", content: "Calendar — Sabrmark" },
+      { property: "og:title", content: "Calendar — Sabr" },
       {
         property: "og:description",
         content: "Look back at past days and plan tasks for future dates.",

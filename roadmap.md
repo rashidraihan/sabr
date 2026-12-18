@@ -51,7 +51,7 @@
 - [x] Drop the F-22 Raptor from the opening screen; six images remain
 
 ## Round 8
-- [x] Rename the app to "Sabrmark" everywhere: opening screen, header, page titles, install manifest, backup file names
+- [x] Rename the app to "Sabr" everywhere: opening screen, header, page titles, install manifest, backup file names
 - [x] Keep backups saved under the old name restorable (file marker + Mega folder)
 
 ## Opening resolution and theme switching

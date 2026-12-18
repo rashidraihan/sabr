@@ -5,13 +5,13 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Sabrmark — Daily habits, streaks & focus time" },
+      { title: "Sabr — Daily habits, streaks & focus time" },
       {
         name: "description",
         content:
           "A quiet daily habit and task tracker: streaks, a year heat map, focus timers and AI voice notes. Installs on your phone.",
       },
-      { property: "og:title", content: "Sabrmark — Daily habits, streaks & focus time" },
+      { property: "og:title", content: "Sabr — Daily habits, streaks & focus time" },
       {
         property: "og:description",
         content:

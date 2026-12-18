@@ -13,14 +13,14 @@ const TONE_BG = { low: "bg-tone-low", mid: "bg-tone-mid", high: "bg-tone-high" }
 export const Route = createFileRoute("/_main/today")({
   head: () => ({
     meta: [
-      { title: "Today — Sabrmark" },
+      { title: "Today — Sabr" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content: "Your habits and tasks for today, with progress and streak.",
       },
-      { property: "og:title", content: "Today — Sabrmark" },
+      { property: "og:title", content: "Today — Sabr" },
       {
         property: "og:description",
         content: "Your habits and tasks for today, with progress and streak.",

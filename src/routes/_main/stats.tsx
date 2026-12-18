@@ -34,14 +34,14 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_main/stats")({
   head: () => ({
     meta: [
-      { title: "Profile & stats — Sabrmark" },
+      { title: "Profile & stats — Sabr" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content: "Focus hours, streaks and completion rates by day, week, month and year.",
       },
-      { property: "og:title", content: "Profile & stats — Sabrmark" },
+      { property: "og:title", content: "Profile & stats — Sabr" },
       {
         property: "og:description",
         content: "Focus hours, streaks and completion rates by day, week, month and year.",

@@ -15,7 +15,7 @@ export function Logo({ className = "" }: { className?: string }) {
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
       </span>
-      Sabrmark
+      Sabr
     </span>
   );
 }

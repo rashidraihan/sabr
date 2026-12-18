@@ -25,14 +25,14 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_main/habits")({
   head: () => ({
     meta: [
-      { title: "Habits — Sabrmark" },
+      { title: "Habits — Sabr" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content: "Up to three habits at a time, each with a goal, a rank and a strength meter.",
       },
-      { property: "og:title", content: "Habits — Sabrmark" },
+      { property: "og:title", content: "Habits — Sabr" },
       {
         property: "og:description",
         content: "Up to three habits at a time, each with a goal, a rank and a strength meter.",

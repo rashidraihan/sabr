@@ -5,7 +5,7 @@ import { isLocked, lockText, unlockText } from "./crypto";
 import { mergeDB, normalizeDB, readDB, updateDB, writeDB } from "./store";
 
 type BackupFile = {
-  app: "sabrmark";
+  app: "sabr";
   version: 1;
   exported_at: string;
   data: ReturnType<typeof readDB>;
@@ -23,7 +23,7 @@ export class PasswordNeeded extends Error {
 function fileName() {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `sabrmark-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  return `sabr-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
 }
 
 /** Builds the backup text, locked when a password is given. */
@@ -35,7 +35,7 @@ export async function buildBackup(password?: string): Promise<{ name: string; te
     if (blob) audio[n.audio_key] = { mime: n.mime, base64: await blobToBase64(blob) };
   }
   const payload: BackupFile = {
-    app: "sabrmark",
+    app: "sabr",
     version: 1,
     exported_at: new Date().toISOString(),
     data,
@@ -69,7 +69,7 @@ export function canShareFiles() {
 /** Opens the phone's share menu (Google Drive, Dropbox, Files…). */
 export async function shareBackup(password?: string) {
   const file = asFile(await buildBackup(password));
-  await navigator.share({ files: [file], title: "Sabrmark backup" });
+  await navigator.share({ files: [file], title: "Sabr backup" });
   markBackedUp();
 }
 
@@ -93,16 +93,16 @@ export async function openBackup(text: string, password?: string): Promise<Backu
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error("That file isn't a Sabrmark backup");
+    throw new Error("That file isn't a Sabr backup");
   }
   if (isLocked(parsed)) {
     if (!password) throw new PasswordNeeded();
     return openBackup(await unlockText(parsed, password));
   }
   const b = parsed as Partial<BackupFile>;
-  // Files written before the app was renamed carry the old marker and still restore.
-  if ((b.app !== "sabrmark" && b.app !== "daymark") || !b.data)
-    throw new Error("That file isn't a Sabrmark backup");
+  // Files written before the app was renamed carry an old marker (sabrmark, daymark) and still restore.
+  if (!["sabr", "sabrmark", "daymark"].includes(b.app as unknown as string) || !b.data)
+    throw new Error("That file isn't a Sabr backup");
   return b as BackupFile;
 }
 

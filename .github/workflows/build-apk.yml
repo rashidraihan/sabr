@@ -27,7 +27,7 @@ jobs:
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7
           mkdir www && cp -r ../dist/client/. www/ && cp www/_shell.html www/index.html
           cat > capacitor.config.json <<EOF
-          {"appId":"com.rashidraihan.sabrmark","appName":"Sabrmark","webDir":"www","server":{"androidScheme":"https"}}
+          {"appId":"com.rashidraihan.sabr","appName":"Sabr","webDir":"www","server":{"androidScheme":"https"}}
           EOF
           npx cap add android
           pip install pillow
@@ -54,5 +54,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp wrapper/android/app/build/outputs/apk/debug/app-debug.apk sabrmark.apk
-          gh release create "v1.0.${{ github.run_number }}" sabrmark.apk --repo "${{ github.repository }}" --title "Sabrmark v1.0.${{ github.run_number }}" --notes "Android APK"
+          cp wrapper/android/app/build/outputs/apk/debug/app-debug.apk sabr.apk
+          gh release create "v1.0.${{ github.run_number }}" sabr.apk --repo "${{ github.repository }}" --title "Sabr v1.0.${{ github.run_number }}" --notes "Android APK"

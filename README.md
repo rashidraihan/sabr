@@ -1,4 +1,4 @@
-# Sabrmark
+# Sabr
 
 A minimalist daily habit and task tracker, installable as a mobile-friendly PWA. All data stays on your device — no account needed.
 

@@ -39,7 +39,7 @@ export function BackupCard() {
   function askPassword(): string | undefined {
     if (!lock) return "";
     const pw = window.prompt(
-      "Choose a password for this backup. You'll need it to restore — Sabrmark can't recover it for you.",
+      "Choose a password for this backup. You'll need it to restore — Sabr can't recover it for you.",
     );
     if (!pw) {
       toast.error("Backup cancelled — no password given");
@@ -134,7 +134,7 @@ export function BackupCard() {
         toast.success("Backup saved to your Mega");
       } else {
         const text = await loadLatestFromMega(login);
-        if (text === null) toast.error("No Sabrmark backup found in your Mega yet");
+        if (text === null) toast.error("No Sabr backup found in your Mega yet");
         else await restoreText(text);
       }
       closeMega();
@@ -162,7 +162,7 @@ export function BackupCard() {
         </span>
       </h2>
       <p className="mt-1 text-xs text-muted-foreground">
-        Sabrmark keeps everything on this device — no account needed. Save a backup file to Google
+        Sabr keeps everything on this device — no account needed. Save a backup file to Google
         Drive, Mega, Dropbox or your device so you never lose your streaks, or to move to a new
         phone.
       </p>
