@@ -62,3 +62,34 @@ describe("backup in the Android app", () => {
     expect(share).toHaveBeenCalledOnce();
   });
 });
+
+describe("document picker", () => {
+  it("returns the text of the chosen file", async () => {
+    const { pickBackupText } = await import("./native-files");
+    w.window.Capacitor = {
+      isNativePlatform: () => true,
+      Plugins: { OpenDocument: { pick: vi.fn().mockResolvedValue({ text: '{"app":"sabr"}' }) } },
+    };
+    expect(await pickBackupText()).toBe('{"app":"sabr"}');
+  });
+
+  it("returns null when the person backs out", async () => {
+    const { pickBackupText } = await import("./native-files");
+    w.window.Capacitor = {
+      isNativePlatform: () => true,
+      Plugins: { OpenDocument: { pick: vi.fn().mockRejectedValue(new Error("Picker canceled")) } },
+    };
+    expect(await pickBackupText()).toBeNull();
+  });
+
+  it("passes real errors through and reports 'no picker' outside the app", async () => {
+    const { pickBackupText } = await import("./native-files");
+    w.window.Capacitor = {
+      isNativePlatform: () => true,
+      Plugins: { OpenDocument: { pick: vi.fn().mockRejectedValue(new Error("Couldn't read that file")) } },
+    };
+    await expect(pickBackupText()).rejects.toThrow("Couldn't read");
+    delete w.window.Capacitor;
+    expect(await pickBackupText()).toBeUndefined();
+  });
+});

@@ -15,6 +15,7 @@ type FilesystemPlugin = {
     recursive?: boolean;
   }): Promise<{ uri: string }>;
 };
+type OpenDocumentPlugin = { pick(): Promise<{ text: string }> };
 type SharePlugin = {
   share(o: { title?: string; dialogTitle?: string; files?: string[] }): Promise<unknown>;
 };
@@ -63,4 +64,20 @@ export async function shareTextFile(name: string, text: string, title: string) {
     encoding: "utf8",
   });
   await share.share({ title, dialogTitle: title, files: [uri] });
+}
+
+/**
+ * Opens Android's document picker (phone storage, Google Drive, Dropbox…) and returns the
+ * chosen file's text, or null if the person backed out. Returns undefined when the app has no
+ * such picker (an older build, or a browser), so the caller can use a normal file input.
+ */
+export async function pickBackupText(): Promise<string | null | undefined> {
+  const picker = plugin<OpenDocumentPlugin>("OpenDocument");
+  if (!picker) return undefined;
+  try {
+    return (await picker.pick()).text;
+  } catch (e) {
+    if (isShareCancel(e)) return null;
+    throw e;
+  }
 }

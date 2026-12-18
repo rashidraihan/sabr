@@ -30,6 +30,8 @@ jobs:
           {"appId":"com.rashidraihan.sabr","appName":"Sabr","webDir":"www","server":{"androidScheme":"https"}}
           EOF
           npx cap add android
+          mkdir -p android/app/src/main/java/com/rashidraihan/sabr
+          cp ../android-plugin/*.java android/app/src/main/java/com/rashidraihan/sabr/
           pip install pillow
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           python3 - <<'PY'

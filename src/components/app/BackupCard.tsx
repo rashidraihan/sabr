@@ -12,7 +12,7 @@ import {
   shareBackup,
   undoRestore,
 } from "@/lib/backup";
-import { isNativeShell, isShareCancel } from "@/lib/native-files";
+import { isNativeShell, isShareCancel, pickBackupText } from "@/lib/native-files";
 import { DB_KEY, profileQuery } from "@/lib/data";
 
 type Busy = "share" | "download" | "import" | null;
@@ -84,6 +84,25 @@ export function BackupCard() {
     }
   }
 
+  /** In the Android app this opens the document picker with Drive and the rest; elsewhere a file input. */
+  async function pickAndRestore() {
+    setBusy("import");
+    try {
+      const text = await pickBackupText();
+      if (text === undefined) {
+        setBusy(null);
+        input.current?.click();
+        return;
+      }
+      if (text === null) return;
+      await restoreText(text);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't restore that file");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   const last = profile.last_backup_at ? new Date(profile.last_backup_at) : null;
 
   return (
@@ -114,11 +133,11 @@ export function BackupCard() {
         size="sm"
         variant="outline"
         className="mt-2 w-full"
-        onClick={() => input.current?.click()}
+        onClick={pickAndRestore}
         disabled={busy !== null}
       >
         <Upload className="size-4" />{" "}
-        {busy === "import" ? "Restoring…" : native || shareable ? "Restore from Cloud" : "Restore"}
+        {busy === "import" ? "Restoring…" : "Restore"}
       </Button>
       <input
         ref={input}
