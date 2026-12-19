@@ -1,7 +1,6 @@
 export type ThemePref = "light" | "dark" | "system";
 const KEY = "daymark-theme";
 const THEME_EVENT = "sabr-theme-change";
-let transitionTimer: number | undefined;
 
 /** Inline, runs before paint so the page never flashes the wrong theme. */
 export const themeBootScript = `(function(){var p="system";try{p=localStorage.getItem("${KEY}")||p;}catch(e){}var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";})();`;
@@ -15,23 +14,67 @@ export function readThemePref(): ThemePref {
   }
 }
 
+type DocWithViewTransition = Document & {
+  startViewTransition?: (update: () => void) => { finished: Promise<unknown> };
+};
+
+/**
+ * Switches the whole screen at once. Colour transitions on individual elements are frozen
+ * (see styles.css) so the page background, cards and small boxes can't finish at different
+ * times. Where the browser supports view transitions, the old and new screens cross-fade as
+ * one picture; elsewhere the switch is instant.
+ */
 export function applyThemePref(pref: ThemePref) {
   const dark =
     pref === "dark" ||
     (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   const root = document.documentElement;
-  if (root.classList.contains("dark") !== dark) {
-    // Change colours synchronously; never wait for a render, frame, or storage write.
-    root.dataset['themeChanging'] = "true";
-    window.clearTimeout(transitionTimer);
-    transitionTimer = window.setTimeout(() => delete root.dataset['themeChanging'], 260);
+  const changed = root.classList.contains("dark") !== dark;
+
+  const apply = () => {
     root.classList.toggle("dark", dark);
+    root.style.colorScheme = dark ? "dark" : "light";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    meta?.setAttribute("content", getComputedStyle(root).getPropertyValue("--background").trim());
+    window.dispatchEvent(new Event(THEME_EVENT));
+  };
+
+  try {
+    localStorage.setItem(KEY, pref);
+  } catch {
+    /* Theme still works if storage is unavailable. */
   }
-  root.style.colorScheme = dark ? "dark" : "light";
-  const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute("content", getComputedStyle(root).getPropertyValue("--background").trim());
-  try { localStorage.setItem(KEY, pref); } catch { /* Theme still works if storage is unavailable. */ }
-  window.dispatchEvent(new Event(THEME_EVENT));
+
+  if (!changed) {
+    apply();
+    return;
+  }
+
+  root.dataset["themeChanging"] = "true";
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    void root.offsetHeight; // apply the new colours before transitions come back
+    window.setTimeout(() => delete root.dataset["themeChanging"], 30);
+  };
+  window.setTimeout(release, 1000); // safety net
+
+  const doc = document as DocWithViewTransition;
+  const smooth =
+    typeof doc.startViewTransition === "function" &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (smooth) {
+    try {
+      const transition = doc.startViewTransition!(apply);
+      void transition.finished.then(release, release);
+      return;
+    } catch {
+      /* fall back to an instant switch */
+    }
+  }
+  apply();
+  release();
 }
 
 export function subscribeTheme(onChange: () => void) {

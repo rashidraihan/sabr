@@ -302,15 +302,23 @@
   --chart-1: oklch(0.74 0.13 320);
 }
 
-/* A short, synchronized colour transition only while changing theme.
-   Exclude the opening artwork and respect reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-theme-changing="true"],
-  html[data-theme-changing="true"] :not(.opening-screen, .opening-screen *) {
-    transition-property: color, background-color, border-color, outline-color, fill, stroke, box-shadow !important;
-    transition-duration: 220ms !important;
-    transition-timing-function: ease-out !important;
-    transition-delay: 0s !important;
+/* Theme switch: freeze every element's own colour transitions so the whole screen changes in
+   one frame (theme.ts), then cross-fade old and new screens together with a view transition. */
+html[data-theme-changing="true"] *,
+html[data-theme-changing="true"] *::before,
+html[data-theme-changing="true"] *::after {
+  transition: none !important;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

@@ -34,4 +34,32 @@ describe("theme switching", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(document.documentElement.style.colorScheme).toBe("dark");
   });
+
+  it("freezes element transitions during the switch and restores them after", async () => {
+    applyThemePref("dark");
+    expect(document.documentElement.dataset["themeChanging"]).toBe("true");
+    await new Promise((r) => setTimeout(r, 80));
+    expect(document.documentElement.dataset["themeChanging"]).toBeUndefined();
+  });
+
+  it("changes the colours inside a view transition when the browser has one", async () => {
+    let finish: () => void = () => {};
+    const start = vi.fn((update: () => void) => {
+      queueMicrotask(update);
+      return { finished: new Promise<void>((r) => (finish = r)) };
+    });
+    (document as unknown as { startViewTransition: typeof start }).startViewTransition = start;
+    try {
+      applyThemePref("dark");
+      expect(start).toHaveBeenCalledOnce();
+      await Promise.resolve();
+      expect(document.documentElement.classList.contains("dark")).toBe(true);
+      expect(document.documentElement.dataset["themeChanging"]).toBe("true");
+      finish();
+      await new Promise((r) => setTimeout(r, 80));
+      expect(document.documentElement.dataset["themeChanging"]).toBeUndefined();
+    } finally {
+      delete (document as unknown as { startViewTransition?: unknown }).startViewTransition;
+    }
+  });
 });
