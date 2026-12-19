@@ -7,6 +7,7 @@ import { BackupCard } from "@/components/app/BackupCard";
 import { HoursChart } from "@/components/app/HoursChart";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { useToday } from "@/hooks/use-today";
+import { UpdateCard } from "@/components/app/UpdateCard";
 import { categoryOf } from "@/lib/categories";
 import {
   completionsQuery,
@@ -304,6 +305,8 @@ function StatsPage() {
       </section>
 
       <BackupCard />
+
+      <UpdateCard />
 
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4">
         <div>

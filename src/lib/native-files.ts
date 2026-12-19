@@ -15,7 +15,10 @@ type FilesystemPlugin = {
     recursive?: boolean;
   }): Promise<{ uri: string }>;
 };
-type OpenDocumentPlugin = { pick(): Promise<{ text: string }> };
+type OpenDocumentPlugin = {
+  pick(): Promise<{ text: string }>;
+  openUrl(o: { url: string }): Promise<void>;
+};
 type SharePlugin = {
   share(o: { title?: string; dialogTitle?: string; files?: string[] }): Promise<unknown>;
 };
@@ -87,4 +90,12 @@ export async function pickBackupText(): Promise<string | null | undefined> {
     if (isShareCancel(e)) return null;
     throw e;
   }
+}
+
+/** Opens a Sabr release link in the phone's browser. False if the app has no way to do it. */
+export async function openReleaseLink(url: string): Promise<boolean> {
+  const picker = plugin<OpenDocumentPlugin>("OpenDocument");
+  if (!picker) return false;
+  await picker.openUrl({ url });
+  return true;
 }

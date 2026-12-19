@@ -19,7 +19,7 @@ jobs:
       - name: Build web app (static, bundled into the APK)
         run: |
           bun install --frozen-lockfile
-          STATIC=1 bun run build
+          BUILD_NUMBER=${{ github.run_number }} STATIC=1 bun run build
       - name: Create Capacitor shell
         run: |
           mkdir wrapper && cd wrapper
@@ -50,6 +50,16 @@ jobs:
           PY
           sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>\n    <application#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
+      - name: Use the permanent signing key
+        env:
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$SIGNING_KEYSTORE_B64" ]; then
+            echo "::error::Add the SIGNING_KEYSTORE_B64 repository secret (see README: Updates)"
+            exit 1
+          fi
+          mkdir -p ~/.android
+          echo "$SIGNING_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
       - name: Build APK
         run: cd wrapper/android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Publish release

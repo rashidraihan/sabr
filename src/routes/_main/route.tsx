@@ -8,6 +8,7 @@ import { ReminderWatcher } from "@/components/app/ReminderWatcher";
 import { Splash } from "@/components/app/Splash";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { TimeLeft } from "@/components/app/TimeLeft";
+import { UpdateWatcher } from "@/components/app/UpdateWatcher";
 import { DB_KEY } from "@/lib/data";
 import { subscribeDB } from "@/lib/store";
 
@@ -43,6 +44,7 @@ function AppLayout() {
     <div data-section={section} className="min-h-screen pb-20 md:pb-0">
       <Splash />
       <HabitProof />
+      <UpdateWatcher />
       <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
           <Link to="/today">

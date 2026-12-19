@@ -29,6 +29,8 @@ export default defineConfig(({ command }) => ({
     ...(command === "build" && !isStatic ? [nitro()] : []),
     viteReact(),
   ],
+  // The Build APK workflow sets BUILD_NUMBER; the app compares it with the newest release.
+  define: { __BUILD_NUMBER__: JSON.stringify(process.env["BUILD_NUMBER"] ?? "") },
   resolve: {
     dedupe: [
       "react",

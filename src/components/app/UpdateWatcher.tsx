@@ -1,0 +1,36 @@
+import { useEffect } from "react";
+import { toast } from "sonner";
+import { canSelfUpdate, checkForUpdate, startUpdate } from "@/lib/updates";
+
+const CHECKED = "sabr-update-checked";
+const NOTIFIED = "sabr-update-notified";
+const EVERY_MS = 12 * 3600 * 1000;
+
+/** In the Android app: quietly look for a newer release when it opens, at most twice a day. */
+export function UpdateWatcher() {
+  useEffect(() => {
+    if (!canSelfUpdate()) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const last = Number(localStorage.getItem(CHECKED) ?? 0);
+        if (Date.now() - last < EVERY_MS) return;
+        const info = await checkForUpdate();
+        if (cancelled) return;
+        localStorage.setItem(CHECKED, String(Date.now()));
+        if (!info || localStorage.getItem(NOTIFIED) === String(info.build)) return;
+        localStorage.setItem(NOTIFIED, String(info.build));
+        toast(`Sabr ${info.version} is ready`, {
+          duration: 20000,
+          action: { label: "Update", onClick: () => void startUpdate(info) },
+        });
+      } catch {
+        // Offline or rate limited: try again next time the app opens.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return null;
+}

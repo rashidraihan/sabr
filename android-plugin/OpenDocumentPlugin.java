@@ -32,6 +32,24 @@ public class OpenDocumentPlugin extends Plugin {
         startActivityForResult(call, Intent.createChooser(intent, "Restore from"), "pickResult");
     }
 
+    /** Opens one of this app's GitHub release links in the browser (used to download updates). */
+    @PluginMethod
+    public void openUrl(PluginCall call) {
+        String url = call.getString("url");
+        if (url == null || !url.startsWith("https://github.com/rashidraihan/sabr/")) {
+            call.reject("That link isn't allowed");
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Couldn't open the link");
+        }
+    }
+
     @ActivityCallback
     private void pickResult(PluginCall call, ActivityResult result) {
         if (call == null) {

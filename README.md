@@ -44,6 +44,12 @@ Other scripts: `bun run build`, `bun run test`, `bun run lint`.
 
 No hosting needed: the `Build APK` GitHub Action builds the web app (`STATIC=1`, client-only) and bundles it inside a Capacitor Android shell. Run it from the repo's Actions tab (Build APK, then Run workflow); the APK appears under Releases. Everything works offline except voice-note transcription, which needs the server build and `OPENAI_API_KEY`.
 
+## Updates (Android)
+
+Every Build APK run publishes a release (`v1.0.<run number>`). The installed app checks GitHub for a newer release when it opens (and from Profile → Updates). When one exists, tap **Update**: the APK downloads in the browser, then tap the download and choose Update. Android never allows a silent self-update outside the Play Store, so that one tap is required.
+
+For an update to install over the old app (keeping your data), every build must be signed with the same key. One-time setup: add the repository secret `SIGNING_KEYSTORE_B64` (Settings → Secrets and variables → Actions → Secrets) containing the base64 text of the keystore. Keep a private copy of that key; if it's lost, you must uninstall and reinstall once. Never commit it.
+
 ## Opening artwork
 
 The opening screen images live in `public/opening/` (480px and 940px WebP for each of four images: samurai, desert warrior, cockpit, ghost).
