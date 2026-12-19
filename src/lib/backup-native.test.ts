@@ -35,11 +35,11 @@ describe("backup in the Android app", () => {
       .fn()
       .mockRejectedValueOnce(new Error("Permission denied"))
       .mockResolvedValue({ uri: "file:///cache/x.json" });
-    const share = vi.fn().mockResolvedValue({});
+    const share = vi.fn().mockResolvedValue({ activityType: "com.google.android.apps.docs" });
     native({ writeFile }, { share });
     const result = await downloadBackup();
     expect(result.confirmed).toBe(false);
-    expect(result.message).toMatch(/^Backup sent/);
+    expect(result.message).toBe("Opened in Drive. Check there that it saved.");
     expect(share).toHaveBeenCalledWith(expect.objectContaining({ files: ["file:///cache/x.json"] }));
   });
 
@@ -52,9 +52,24 @@ describe("backup in the Android app", () => {
     expect(readDB().profile.last_backup_at).toBe(before);
   });
 
+  it("treats a sheet closed without picking an app as cancelled", async () => {
+    const writeFile = vi.fn().mockResolvedValue({ uri: "file:///cache/w.json" });
+    const share = vi.fn().mockResolvedValue({ activityType: "" });
+    native({ writeFile }, { share });
+    await expect(shareBackup()).rejects.toThrow(/cancel/i);
+  });
+
+  it("names the app the person picked, and never says the backup is saved", async () => {
+    const writeFile = vi.fn().mockResolvedValue({ uri: "file:///cache/v.json" });
+    const share = vi.fn().mockResolvedValue({ activityType: "nz.mega.android" });
+    native({ writeFile }, { share });
+    const result = await shareBackup();
+    expect(result).toEqual({ message: "Opened in MEGA. Check there that it saved.", confirmed: false });
+  });
+
   it("shares a cached file through the share sheet", async () => {
     const writeFile = vi.fn().mockResolvedValue({ uri: "file:///cache/y.json" });
-    const share = vi.fn().mockResolvedValue({});
+    const share = vi.fn().mockResolvedValue({ activityType: "com.google.android.apps.docs" });
     native({ writeFile }, { share });
     const result = await shareBackup();
     expect(result.confirmed).toBe(false);

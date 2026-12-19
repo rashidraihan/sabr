@@ -38,7 +38,8 @@ export function BackupCard() {
       else toast(result.message);
     } catch (e) {
       const cancelled = (e instanceof DOMException && e.name === "AbortError") || isShareCancel(e);
-      if (!cancelled) toast.error("Couldn't create the backup. Try again.");
+      if (cancelled) toast("Cancelled");
+      else toast.error("Couldn't create the backup. Try again.");
     } finally {
       setBusy(null);
     }
@@ -52,11 +53,18 @@ export function BackupCard() {
     } catch (e) {
       if (!(e instanceof PasswordNeeded)) throw e;
       const pw = window.prompt("This backup is locked. Enter its password:") ?? "";
-      if (!pw) return;
+      if (!pw) {
+        toast("Cancelled");
+        return;
+      }
       backup = await openBackup(text, pw);
     }
     const r = await applyBackup(backup);
     await qc.invalidateQueries({ queryKey: DB_KEY });
+    if (r.tasks + r.completions + r.logs === 0) {
+      toast("Nothing new to restore. Everything in this backup is already here.");
+      return;
+    }
     toast.success(`Restored ${r.tasks} items, ${r.completions} check-ins and ${r.logs} sessions`, {
       ...(r.canUndo
         ? {
@@ -94,7 +102,10 @@ export function BackupCard() {
         input.current?.click();
         return;
       }
-      if (text === null) return;
+      if (text === null) {
+        toast("Cancelled");
+        return;
+      }
       await restoreText(text);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't restore that file");
@@ -116,7 +127,7 @@ export function BackupCard() {
       <div className={`mt-3 grid gap-2 ${shareable ? "grid-cols-2" : "grid-cols-1"}`}>
         <Button size="sm" onClick={() => run("download")} disabled={busy !== null}>
           <Download className="size-4" />{" "}
-          {busy === "download" ? "Preparing…" : native ? "Save to phone" : "Download file"}
+          {busy === "download" ? "Saving…" : native ? "Save to phone" : "Download file"}
         </Button>
         {shareable && (
           <Button
@@ -125,7 +136,7 @@ export function BackupCard() {
             onClick={() => run("share")}
             disabled={busy !== null}
           >
-            <Share2 className="size-4" /> {busy === "share" ? "Preparing…" : "Cloud"}
+            <Share2 className="size-4" /> {busy === "share" ? "Opening…" : "Cloud"}
           </Button>
         )}
       </div>

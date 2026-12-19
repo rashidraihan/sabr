@@ -52,8 +52,12 @@ export async function saveTextToPhone(name: string, text: string): Promise<strin
   return `Documents/Sabr/${name}`;
 }
 
-/** Opens the Android share sheet for a text file (Google Drive, Dropbox, Files, …). */
-export async function shareTextFile(name: string, text: string, title: string) {
+/**
+ * Opens the Android share sheet for a text file (Google Drive, Dropbox, Files, …).
+ * Returns the package name of the app the person picked, or "" if they picked none.
+ * Android never says whether that app then saved the file.
+ */
+export async function shareTextFile(name: string, text: string, title: string): Promise<string> {
   const fs = plugin<FilesystemPlugin>("Filesystem");
   const share = plugin<SharePlugin>("Share");
   if (!fs || !share) throw new Error("Sharing isn't available here");
@@ -63,7 +67,10 @@ export async function shareTextFile(name: string, text: string, title: string) {
     directory: "CACHE",
     encoding: "utf8",
   });
-  await share.share({ title, dialogTitle: title, files: [uri] });
+  const res = (await share.share({ title, dialogTitle: title, files: [uri] })) as
+    | { activityType?: string }
+    | undefined;
+  return res?.activityType ?? "";
 }
 
 /**

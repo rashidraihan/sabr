@@ -15,10 +15,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Opens Android's standard document picker (ACTION_OPEN_DOCUMENT), which lists the phone's
- * storage together with Google Drive, Dropbox and any other installed cloud app, and returns
- * the chosen file's text. The WebView's own file input uses an older picker that many phones
- * limit to local files.
+ * Shows Android's "choose an app" list for picking a file (the phone's Files app, Google Drive,
+ * MEGA, Dropbox…) and returns the chosen file's text. The WebView's own file input skips that
+ * list and jumps straight into one picker, which many phones limit to local storage.
  */
 @CapacitorPlugin(name = "OpenDocument")
 public class OpenDocumentPlugin extends Plugin {
@@ -27,10 +26,10 @@ public class OpenDocumentPlugin extends Plugin {
 
     @PluginMethod
     public void pick(PluginCall call) {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
-        startActivityForResult(call, intent, "pickResult");
+        startActivityForResult(call, Intent.createChooser(intent, "Restore from"), "pickResult");
     }
 
     @ActivityCallback

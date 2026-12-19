@@ -74,14 +74,34 @@ export type BackupResult = {
   confirmed: boolean;
 };
 
-const SENT = "Backup sent. Finish saving in the app you chose.";
+const APP_NAMES: Record<string, string> = {
+  "com.google.android.apps.docs": "Drive",
+  "nz.mega.android": "MEGA",
+  "com.dropbox.android": "Dropbox",
+  "com.google.android.gm": "Gmail",
+  "com.whatsapp": "WhatsApp",
+  "org.telegram.messenger": "Telegram",
+};
+
+/** Android can't tell us whether the chosen app saved the file, so we only say it was opened. */
+function openedIn(pkg: string | null): string {
+  const app = pkg ? APP_NAMES[pkg] : undefined;
+  return `Opened in ${app ?? "the app you chose"}. Check there that it saved.`;
+}
+
+/** Throws the same error the share plugin uses when the sheet is dismissed. */
+function requireChosen(pkg: string) {
+  if (!pkg) throw new Error("Share canceled");
+  return pkg;
+}
 
 /** Opens the phone's share menu (Google Drive, Dropbox, Files…). Throws if it's dismissed. */
 export async function shareBackup(password?: string): Promise<BackupResult> {
   const b = await buildBackup(password);
-  if (isNativeShell()) await shareTextFile(b.name, b.text, "Sabr backup");
+  let pkg: string | null = null;
+  if (isNativeShell()) pkg = requireChosen(await shareTextFile(b.name, b.text, "Sabr backup"));
   else await navigator.share({ files: [asFile(b)], title: "Sabr backup" });
-  return { message: SENT, confirmed: false };
+  return { message: openedIn(pkg), confirmed: false };
 }
 
 /**
@@ -97,8 +117,8 @@ export async function downloadBackup(password?: string): Promise<BackupResult> {
       return { message: `Saved to ${where}`, confirmed: true };
     } catch (e) {
       console.error("Saving to Documents failed, falling back to share", e);
-      await shareTextFile(b.name, b.text, "Sabr backup");
-      return { message: SENT, confirmed: false };
+      const pkg = requireChosen(await shareTextFile(b.name, b.text, "Sabr backup"));
+      return { message: openedIn(pkg), confirmed: false };
     }
   }
   const file = asFile(b);
