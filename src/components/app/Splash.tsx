@@ -2,14 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { profileQuery } from "@/lib/data";
-
-// Cinematic, faceless artwork; only one image loads per opening.
-const ART = [
-  { src: "/opening/samurai-blossom-940.webp", small: "/opening/samurai-blossom-480.webp", theme: "samurai", alt: "Armoured samurai beneath cherry blossoms with a pagoda and mountain behind" },
-  { src: "/opening/desert-warrior-940.webp", small: "/opening/desert-warrior-480.webp", theme: "desert", alt: "Robed warrior with a curved sword in the desert beneath a date palm at sunset" },
-  { src: "/opening/cockpit-940.webp", small: "/opening/cockpit-480.webp", theme: "cockpit", alt: "Fighter pilot in a helmet inside a glowing jet cockpit at sunset" },
-  { src: "/opening/ghost-940.webp", small: "/opening/ghost-480.webp", theme: "ghost", alt: "Soldier in a skull mask holding a rifle in green-lit darkness" },
-] as const;
+import { nameSizeClass, nextArt } from "@/lib/opening";
 
 const SHOW_MS = 3200;
 const FADE_MS = 500;
@@ -20,7 +13,7 @@ const ART_SIZES = "(min-aspect-ratio: 4/5) min(56.22vh, 940px), max(100vw, 56.22
 export function Splash() {
   const [stage, setStage] = useState<"on" | "out" | "gone">("on");
 
-  const [art] = useState(() => ART[Math.floor(Math.random() * ART.length)] ?? ART[0]);
+  const [art] = useState(nextArt);
   const [ready, setReady] = useState(false);
   const { data: profile } = useQuery(profileQuery);
   const name = profile?.display_name.trim();
@@ -68,20 +61,22 @@ export function Splash() {
       />
       <div className="opening-shade absolute inset-0"
       />
-      <div className="opening-caption absolute inset-x-0 bottom-[9%] flex flex-col items-center px-6 text-center">
+      <div className="opening-caption absolute inset-x-0 bottom-[9%] mx-auto flex w-full max-w-sm flex-col items-center px-6 text-center">
         <h1
-          className="text-5xl font-black leading-none tracking-normal text-opening-accent sm:text-6xl md:text-7xl"
+          className="text-6xl font-black leading-none tracking-normal text-opening-accent sm:text-7xl"
           aria-label="Sabr"
         >
-          SABR
+          Sabr.
         </h1>
         {name && (
-          <p className="mt-4 max-w-full break-words text-lg text-opening-foreground">
+          <p
+            className={`mt-4 line-clamp-3 w-full text-opening-foreground [overflow-wrap:anywhere] [text-wrap:balance] ${nameSizeClass(name)}`}
+          >
             Welcome back, {name}
           </p>
         )}
-        <p className="mt-3 text-[13px] uppercase tracking-normal text-opening-foreground/85">
-          Small marks. Long patience.
+        <p className="mt-3 text-sm tracking-normal text-opening-foreground/85">
+          Progress takes patience.
         </p>
       </div>
       <Button

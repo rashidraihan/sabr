@@ -52,4 +52,4 @@ For an update to install over the old app (keeping your data), every build must 
 
 ## Opening artwork
 
-The opening screen images live in `public/opening/` (480px and 940px WebP for each of four images: samurai, desert warrior, cockpit, ghost).
+The opening screen images live in `public/opening/` (480px and 940px WebP for each of two images: cockpit and ghost). The opening screen alternates between them.
