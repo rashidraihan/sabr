@@ -19,6 +19,13 @@ type OpenDocumentPlugin = {
   pick(): Promise<{ text: string }>;
   openUrl(o: { url: string }): Promise<void>;
 };
+type AppUpdatePlugin = {
+  install(o: { url: string }): Promise<void>;
+  addListener(
+    event: "progress",
+    cb: (data: { percent: number }) => void,
+  ): Promise<{ remove(): Promise<void> }>;
+};
 type SharePlugin = {
   share(o: { title?: string; dialogTitle?: string; files?: string[] }): Promise<unknown>;
 };
@@ -98,4 +105,32 @@ export async function openReleaseLink(url: string): Promise<boolean> {
   if (!picker) return false;
   await picker.openUrl({ url });
   return true;
+}
+
+export type InstallResult = "installing" | "needs-permission" | "busy" | "unavailable";
+
+/**
+ * Downloads an APK inside the app and opens Android's installer. "unavailable" means this
+ * build has no installer (an older APK), so the caller can fall back to the browser.
+ */
+export async function installApk(
+  url: string,
+  onProgress?: (percent: number) => void,
+): Promise<InstallResult> {
+  const updater = plugin<AppUpdatePlugin>("AppUpdate");
+  if (!updater) return "unavailable";
+  const listener = onProgress
+    ? await updater.addListener("progress", (d) => onProgress(d.percent))
+    : undefined;
+  try {
+    await updater.install({ url });
+    return "installing";
+  } catch (e) {
+    const code = (e as { code?: string }).code;
+    if (code === "NEEDS_PERMISSION") return "needs-permission";
+    if (code === "BUSY") return "busy";
+    throw e;
+  } finally {
+    await listener?.remove().catch(() => {});
+  }
 }

@@ -1,7 +1,7 @@
 // Update check for the Android app: compares this build with the newest GitHub release.
 // Android never lets a sideloaded app replace itself silently, so "update" means: download the
 // new APK and tap Update when the phone asks.
-import { isNativeShell, openReleaseLink } from "./native-files";
+import { installApk, isNativeShell, openReleaseLink } from "./native-files";
 
 const REPO = "rashidraihan/sabr";
 const APK_NAME = "sabr.apk";
@@ -40,7 +40,40 @@ export async function checkForUpdate(
 /** True only inside the Android app, which is the only place updates apply. */
 export const canSelfUpdate = () => isNativeShell() && CURRENT_BUILD > 0;
 
-/** Starts the APK download in the browser. */
-export async function startUpdate(info: UpdateInfo): Promise<boolean> {
-  return openReleaseLink(info.url);
+export type UpdateOutcome = "installing" | "needs-permission" | "busy" | "browser" | "failed";
+
+/**
+ * Downloads the new APK inside the app and opens Android's installer. Older builds that can't
+ * do that fall back to opening the download in the browser.
+ */
+export async function startUpdate(
+  info: UpdateInfo,
+  onProgress?: (percent: number) => void,
+): Promise<UpdateOutcome> {
+  try {
+    const result = await installApk(info.url, onProgress);
+    if (result !== "unavailable") return result;
+    return (await openReleaseLink(info.url)) ? "browser" : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
+/** What to tell the person once an update attempt has finished or been refused. */
+export function updateMessage(outcome: UpdateOutcome): { text: string; error: boolean } {
+  switch (outcome) {
+    case "installing":
+      return { text: "Ready. Tap Update when your phone asks.", error: false };
+    case "browser":
+      return { text: "Download opened. When it finishes, tap it and choose Update.", error: false };
+    case "needs-permission":
+      return {
+        text: "Turn on 'Allow from this source' for Sabr, then come back and tap Download again.",
+        error: false,
+      };
+    case "busy":
+      return { text: "Already downloading.", error: false };
+    default:
+      return { text: "Couldn't download the update. Check your connection and try again.", error: true };
+  }
 }

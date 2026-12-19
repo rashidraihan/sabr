@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { canSelfUpdate, checkForUpdate, startUpdate } from "@/lib/updates";
+import { canSelfUpdate, checkForUpdate, startUpdate, updateMessage } from "@/lib/updates";
 
 const CHECKED = "sabr-update-checked";
 const NOTIFIED = "sabr-update-notified";
@@ -22,7 +22,17 @@ export function UpdateWatcher() {
         localStorage.setItem(NOTIFIED, String(info.build));
         toast(`Sabr ${info.version} is ready`, {
           duration: 20000,
-          action: { label: "Update", onClick: () => void startUpdate(info) },
+          action: {
+            label: "Update",
+            onClick: () => {
+              const id = toast.loading("Downloading the update…");
+              void startUpdate(info).then((outcome) => {
+                const { text, error } = updateMessage(outcome);
+                if (error) toast.error(text, { id });
+                else toast(text, { id });
+              });
+            },
+          },
         });
       } catch {
         // Offline or rate limited: try again next time the app opens.

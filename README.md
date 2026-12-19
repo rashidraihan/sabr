@@ -46,7 +46,7 @@ No hosting needed: the `Build APK` GitHub Action builds the web app (`STATIC=1`,
 
 ## Updates (Android)
 
-Every Build APK run publishes a release (`v1.0.<run number>`). The installed app checks GitHub for a newer release when it opens (and from Profile → Updates). When one exists, tap **Update**: the APK downloads in the browser, then tap the download and choose Update. Android never allows a silent self-update outside the Play Store, so that one tap is required.
+Every Build APK run publishes a release (`v1.0.<run number>`). The installed app checks GitHub for a newer release when it opens (and from Profile → Updates). Tap **Download**: the app fetches the APK itself and opens Android's installer; tap **Update** when the phone asks. The first time, Android sends you to a settings screen to allow installs from Sabr. Android never allows a silent self-update outside the Play Store, so that one tap is required. (Builds older than 1.0.10 open the download in the browser instead.)
 
 For an update to install over the old app (keeping your data), every build must be signed with the same key. One-time setup: add the repository secret `SIGNING_KEYSTORE_B64` (Settings → Secrets and variables → Actions → Secrets) containing the base64 text of the keystore. Keep a private copy of that key; if it's lost, you must uninstall and reinstall once. Never commit it.
 

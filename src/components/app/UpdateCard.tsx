@@ -7,6 +7,7 @@ import {
   checkForUpdate,
   CURRENT_VERSION,
   startUpdate,
+  updateMessage,
   type UpdateInfo,
 } from "@/lib/updates";
 
@@ -16,6 +17,8 @@ export function UpdateCard() {
   const [busy, setBusy] = useState(false);
   const [info, setInfo] = useState<UpdateInfo | null>(null);
   const [status, setStatus] = useState("");
+  const [downloading, setDownloading] = useState(false);
+  const [percent, setPercent] = useState(0);
   useEffect(() => setShow(canSelfUpdate()), []);
   if (!show) return null;
 
@@ -34,14 +37,15 @@ export function UpdateCard() {
   }
 
   async function download() {
-    if (!info) return;
-    try {
-      const opened = await startUpdate(info);
-      if (opened) toast("Download opened. When it finishes, tap it and choose Update.");
-      else toast.error("Couldn't open the download. Try again.");
-    } catch {
-      toast.error("Couldn't open the download. Try again.");
-    }
+    if (!info || downloading) return;
+    setDownloading(true);
+    setPercent(0);
+    setStatus("");
+    const outcome = await startUpdate(info, setPercent);
+    setDownloading(false);
+    const { text, error } = updateMessage(outcome);
+    if (error) toast.error(text);
+    else setStatus(text);
   }
 
   return (
@@ -54,8 +58,8 @@ export function UpdateCard() {
       </h2>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {info ? (
-          <Button size="sm" onClick={download}>
-            Download {info.version}
+          <Button size="sm" onClick={download} disabled={downloading}>
+            {downloading ? `Downloading… ${percent}%` : `Download ${info.version}`}
           </Button>
         ) : (
           <Button size="sm" variant="outline" onClick={check} disabled={busy}>
