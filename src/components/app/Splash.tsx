@@ -63,10 +63,10 @@ export function Splash() {
       />
       <div className="opening-caption absolute inset-x-0 bottom-[9%] mx-auto flex w-full max-w-sm flex-col items-center px-6 text-center">
         <h1
-          className="text-5xl font-black leading-none tracking-normal text-opening-accent sm:text-6xl md:text-7xl"
+          className="text-6xl font-black leading-none tracking-normal text-opening-accent sm:text-7xl"
           aria-label="Sabr"
         >
-          SABR
+          Sabr.
         </h1>
         {name && (
           <p
@@ -75,8 +75,8 @@ export function Splash() {
             Welcome back, {name}
           </p>
         )}
-        <p className="mt-3 text-[13px] uppercase tracking-normal text-opening-foreground/85">
-          Small marks. Long patience.
+        <p className="mt-3 text-sm tracking-normal text-opening-foreground/85">
+          Progress takes patience.
         </p>
       </div>
       <Button
