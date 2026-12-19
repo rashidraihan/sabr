@@ -30,6 +30,7 @@ jobs:
           {"appId":"com.rashidraihan.sabr","appName":"Sabr","webDir":"www","server":{"androidScheme":"https"}}
           EOF
           npx cap add android
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
           mkdir -p android/app/src/main/java/com/rashidraihan/sabr
           cp ../android-plugin/*.java android/app/src/main/java/com/rashidraihan/sabr/
           pip install pillow
@@ -60,11 +61,41 @@ jobs:
           fi
           mkdir -p ~/.android
           echo "$SIGNING_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          # Name the key explicitly so the build can't quietly fall back to a random one.
+          cat >> wrapper/android/app/build.gradle <<'GRADLE'
+
+          android {
+              signingConfigs {
+                  sabr {
+                      storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+              buildTypes {
+                  debug {
+                      signingConfig signingConfigs.sabr
+                  }
+              }
+          }
+          GRADLE
       - name: Build APK
         run: cd wrapper/android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Check the APK is signed with the permanent key
+        run: |
+          APK=wrapper/android/app/build/outputs/apk/debug/app-debug.apk
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          GOT=$("$APKSIGNER" verify --print-certs "$APK" | grep -i "certificate SHA-256 digest" | head -1 | awk '{print $NF}' | tr 'A-F' 'a-f')
+          echo "APK signing key SHA-256: $GOT"
+          if [ "$GOT" != "411b9db6f2180dea14feceadba479fb12733903790bfe186a55f1e23ab4532ed" ]; then
+            echo "::error::This APK is NOT signed with the permanent key (got $GOT). Check the SIGNING_KEYSTORE_B64 secret."
+            exit 1
+          fi
+          echo "SIGNER=$GOT" >> "$GITHUB_ENV"
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp wrapper/android/app/build/outputs/apk/debug/app-debug.apk sabr.apk
-          gh release create "v1.0.${{ github.run_number }}" sabr.apk --repo "${{ github.repository }}" --title "Sabr v1.0.${{ github.run_number }}" --notes "Android APK"
+          gh release create "v1.0.${{ github.run_number }}" sabr.apk --repo "${{ github.repository }}" --title "Sabr v1.0.${{ github.run_number }}" --notes "Android APK. Signing key SHA-256: $SIGNER"
