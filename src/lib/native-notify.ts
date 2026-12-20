@@ -90,7 +90,7 @@ export async function syncNativeReminders(tasks: Task[], completions: Completion
   const p = plugin();
   if (!p) return;
   const list = upcomingReminders(tasks, completions, new Date());
-  const sig = JSON.stringify(list.map((r) => [r.id, +r.at, r.task.title, r.task.alarm]));
+  const sig = JSON.stringify(list.map((r) => [r.id, +r.at, r.task.title]));
   if (sig === last) return;
   try {
     const pending = await p.getPending();

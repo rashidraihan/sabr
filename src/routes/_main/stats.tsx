@@ -30,6 +30,7 @@ import {
   WEEK_STARTS,
   type Range,
 } from "@/lib/stats";
+import { TIME_FORMATS } from "@/lib/time-format";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_main/stats")({
@@ -326,6 +327,30 @@ function StatsPage() {
               )}
             >
               {w.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4">
+        <h2 className="text-sm font-medium">Time format</h2>
+        <div
+          className="inline-flex rounded-full bg-muted p-0.5"
+          role="radiogroup"
+          aria-label="Time format"
+        >
+          {TIME_FORMATS.map((f) => (
+            <button
+              key={f.id}
+              role="radio"
+              aria-checked={(me.time_format ?? "auto") === f.id}
+              onClick={() => updateProfile.mutate({ time_format: f.id })}
+              className={cn(
+                "rounded-full px-3 py-1 text-xs font-medium",
+                (me.time_format ?? "auto") === f.id ? "bg-card shadow-sm" : "text-muted-foreground",
+              )}
+            >
+              {f.label}
             </button>
           ))}
         </div>

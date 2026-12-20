@@ -16,7 +16,7 @@ export type Task = {
   remind_before: number[];
   /** Which of `remind_before` already went off. */
   reminders_fired: number[];
-  /** Urgent: reminders also play a calm chime until dismissed. */
+  /** Retired: the urgent alarm was removed. Kept so older backups still load. */
   alarm: boolean;
   /** Habits: remind every day at this time ("HH:MM"), skipped once checked in. */
   daily_time: string | null;
@@ -59,6 +59,8 @@ export type DB = {
     last_backup_at: string | null;
     /** First day of the week: 0 Sunday, 1 Monday, 6 Saturday. */
     week_start: 0 | 1 | 6;
+    /** Clock style; missing means follow the phone. */
+    time_format?: "auto" | "12" | "24";
   };
   tasks: Task[];
   completions: Completion[];
@@ -142,6 +144,7 @@ export function mergeDB(current: DB, incoming: DB): DB {
       display_name: incoming.profile.display_name || current.profile.display_name,
       last_backup_at: current.profile.last_backup_at,
       week_start: current.profile.week_start,
+      ...(current.profile.time_format ? { time_format: current.profile.time_format } : {}),
     },
     tasks: byId(current.tasks, incoming.tasks),
     completions,

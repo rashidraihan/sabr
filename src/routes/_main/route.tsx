@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, useLocation, useRouter } from "@tanstack/react-router";
 import { BarChart3, CalendarCheck2, CalendarDays, Grid3x3, Swords } from "lucide-react";
 import { useEffect } from "react";
@@ -9,8 +9,10 @@ import { Splash } from "@/components/app/Splash";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { TimeLeft } from "@/components/app/TimeLeft";
 import { UpdateWatcher } from "@/components/app/UpdateWatcher";
-import { DB_KEY } from "@/lib/data";
+import { DB_KEY, profileQuery } from "@/lib/data";
 import { subscribeDB } from "@/lib/store";
+import { setTimeFormat } from "@/lib/time-format";
+import { useAvailableUpdate } from "@/lib/update-state";
 
 // Data lives on the device, so these pages render in the browser only.
 export const Route = createFileRoute("/_main")({
@@ -27,8 +29,37 @@ const NAV = [
   { to: "/stats", label: "Profile", icon: BarChart3, section: "profile" },
 ] as const;
 
+/** A nav icon, with a small dot on Profile while a newer Sabr is waiting. */
+function NavIcon({
+  icon: Icon,
+  dot,
+  className,
+}: {
+  icon: (typeof NAV)[number]["icon"];
+  dot: boolean;
+  className: string;
+}) {
+  return (
+    <span className="relative inline-flex">
+      <Icon className={className} />
+      {dot && (
+        <span
+          className="absolute -right-1 -top-0.5 size-2 rounded-full bg-primary ring-2 ring-background"
+          role="img"
+          aria-label="Update available"
+        />
+      )}
+    </span>
+  );
+}
+
 function AppLayout() {
   const qc = useQueryClient();
+  const { data: profile } = useQuery(profileQuery);
+  const timeFormat = profile?.time_format ?? "auto";
+  // Set before the pages render so every time on screen follows the chosen clock.
+  setTimeFormat(timeFormat);
+  const update = useAvailableUpdate();
   const router = useRouter();
   const { pathname } = useLocation();
   const section = NAV.find((n) => pathname.startsWith(n.to))?.section ?? "today";
@@ -51,14 +82,14 @@ function AppLayout() {
             <Logo />
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
-            {NAV.map(({ to, label, icon: Icon }) => (
+            {NAV.map(({ to, label, icon, section: s }) => (
               <Link
                 key={to}
                 to={to}
                 className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 activeProps={{ className: "bg-accent !text-accent-foreground" }}
               >
-                <Icon className="size-4" /> {label}
+                <NavIcon icon={icon} dot={s === "profile" && !!update} className="size-4" /> {label}
               </Link>
             ))}
           </nav>
@@ -66,19 +97,19 @@ function AppLayout() {
         </div>
         <TimeLeft />
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-5">
+      <main key={timeFormat} className="mx-auto max-w-3xl px-4 py-5">
         <Outlet />
       </main>
       <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur md:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5">
-          {NAV.map(({ to, label, icon: Icon }) => (
+          {NAV.map(({ to, label, icon, section: s }) => (
             <Link
               key={to}
               to={to}
               className="flex flex-col items-center gap-0.5 py-2.5 text-[10.5px] font-medium text-muted-foreground"
               activeProps={{ className: "!text-primary" }}
             >
-              <Icon className="size-5" /> {label}
+              <NavIcon icon={icon} dot={s === "profile" && !!update} className="size-5" /> {label}
             </Link>
           ))}
         </div>

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { saveUpdate } from "@/lib/update-state";
 import { canSelfUpdate, checkForUpdate, startUpdate, updateMessage } from "@/lib/updates";
 
 const CHECKED = "sabr-update-checked";
@@ -18,6 +19,7 @@ export function UpdateWatcher() {
         const info = await checkForUpdate();
         if (cancelled) return;
         localStorage.setItem(CHECKED, String(Date.now()));
+        saveUpdate(info);
         if (!info || localStorage.getItem(NOTIFIED) === String(info.build)) return;
         localStorage.setItem(NOTIFIED, String(info.build));
         toast(`Sabr ${info.version} is ready`, {

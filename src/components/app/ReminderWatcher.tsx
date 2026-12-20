@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { startAlarm, stopAlarm } from "@/lib/chime";
 import { completionsQuery, tasksQuery, useUpdateTask, type Task } from "@/lib/data";
 import { isNativeApp, syncNativeReminders } from "@/lib/native-notify";
 import { showNotification } from "@/lib/notify";
@@ -13,16 +12,8 @@ const DAY_MS = 24 * 3600 * 1000;
 function alert(t: Task, body: string) {
   const url = `/tasks/${t.id}`;
   // In the Android app the system notification was already scheduled natively.
-  if (!isNativeApp()) void showNotification(t.title, body, url, t.alarm);
-  if (t.alarm) {
-    startAlarm();
-    toast(t.title, {
-      description: body,
-      duration: Infinity,
-      action: { label: "Stop alarm", onClick: stopAlarm },
-      onDismiss: stopAlarm,
-    });
-  } else toast(t.title, { description: body });
+  if (!isNativeApp()) void showNotification(t.title, body, url);
+  toast(t.title, { description: body });
 }
 
 /** Fires due reminders while the app is open (including background tabs). */

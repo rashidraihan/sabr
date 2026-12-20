@@ -1,3 +1,4 @@
+import { timeOpts } from "@/lib/time-format";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Mic, NotebookPen, RefreshCw, Square, Trash2 } from "lucide-react";
@@ -224,6 +225,7 @@ export function VoiceNotes({
                   day: "numeric",
                   hour: "numeric",
                   minute: "2-digit",
+                  ...timeOpts(),
                 })}{" "}
                 · {formatClock(n.duration_seconds)}
               </p>

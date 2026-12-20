@@ -2,6 +2,7 @@ import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { readUpdate, saveUpdate } from "@/lib/update-state";
 import {
   canSelfUpdate,
   checkForUpdate,
@@ -15,7 +16,7 @@ import {
 export function UpdateCard() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [info, setInfo] = useState<UpdateInfo | null>(null);
+  const [info, setInfo] = useState<UpdateInfo | null>(() => readUpdate());
   const [status, setStatus] = useState("");
   const [downloading, setDownloading] = useState(false);
   const [percent, setPercent] = useState(0);
@@ -27,6 +28,7 @@ export function UpdateCard() {
     setStatus("");
     try {
       const found = await checkForUpdate();
+      saveUpdate(found);
       setInfo(found);
       setStatus(found ? `Version ${found.version} is ready.` : "You have the latest version.");
     } catch {

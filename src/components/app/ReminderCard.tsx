@@ -1,10 +1,8 @@
-import { AlarmClock, Bell, BellOff, BellRing, X } from "lucide-react";
+import { Bell, BellOff, BellRing, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DateTimePick, TimePick } from "@/components/app/Pickers";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { startAlarm, stopAlarm } from "@/lib/chime";
 import type { Task } from "@/lib/data";
 import { useUpdateTask } from "@/lib/data";
 import { enableNotifications, getPermission } from "@/lib/notify";
@@ -225,36 +223,6 @@ export function ReminderCard({ task }: { task: Task }) {
           <p className="text-xs text-muted-foreground">This reminder already went off.</p>
         )}
       </div>
-
-      <label className="mt-3 flex items-center gap-3 rounded-xl border p-3">
-        <AlarmClock
-          className={cn("size-5 shrink-0", task.alarm ? "text-primary" : "text-muted-foreground")}
-        />
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium">Urgent alarm</span>
-          <span className="block text-xs text-muted-foreground">
-            A soft chime with each reminder until you stop it.
-          </span>
-        </span>
-        {task.alarm && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              startAlarm();
-              window.setTimeout(stopAlarm, 2500);
-            }}
-            className="text-xs font-medium text-primary"
-          >
-            Test
-          </button>
-        )}
-        <Switch
-          checked={task.alarm}
-          onCheckedChange={(v) => update.mutate({ id: task.id, patch: { alarm: v } })}
-          aria-label="Urgent alarm"
-        />
-      </label>
 
       <div className="mt-3 flex items-center gap-2 rounded-lg bg-muted/60 p-2.5 text-xs text-muted-foreground">
         {perm === "granted" ? (

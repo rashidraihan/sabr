@@ -1,5 +1,6 @@
+import { timeOpts } from "@/lib/time-format";
 import { Link } from "@tanstack/react-router";
-import { AlarmClock, Bell, ChevronRight, Clock, Repeat } from "lucide-react";
+import { Bell, ChevronRight, Clock, Repeat } from "lucide-react";
 import { categoryOf } from "@/lib/categories";
 import type { Task } from "@/lib/data";
 import { missedDays, nextReminder } from "@/lib/reminders";
@@ -100,9 +101,6 @@ export function TaskRow({
                 })}
               </span>
             )}
-            {task.alarm && !done && (
-              <AlarmClock className="size-3 text-primary" aria-label="Urgent" />
-            )}
             {task.due_date && task.kind === "task" && late === 0 && (
               <span>
                 {task.due_date === today
@@ -127,6 +125,7 @@ export function TaskRow({
                   day: "numeric",
                   hour: "numeric",
                   minute: "2-digit",
+                  ...timeOpts(),
                 })}
               </span>
             )}

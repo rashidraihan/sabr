@@ -1,3 +1,4 @@
+import { timeOpts } from "@/lib/time-format";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Trash2, X } from "lucide-react";
@@ -287,6 +288,7 @@ function TaskDetail() {
                     day: "numeric",
                     hour: "numeric",
                     minute: "2-digit",
+                    ...timeOpts(),
                   })}
                   <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wide">
                     {l.source}

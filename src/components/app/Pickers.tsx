@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { fromDayKey, toDayKey } from "@/lib/stats";
+import { formatClock, timeOpts, uses24Hour } from "@/lib/time-format";
 import { cn } from "@/lib/utils";
 
 const pill =
@@ -140,12 +141,46 @@ export function DatePick({
 }
 
 const HOURS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const HOURS_24 = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Hour / minute / AM-PM tap grid. Value is "HH:MM" (24h). */
 export function TimeGrid({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [h24, m] = value.split(":").map(Number) as [number, number];
+  if (uses24Hour()) {
+    const cell24 = (on: boolean) =>
+      cn(
+        "h-8 rounded-lg font-mono text-xs tabular transition-colors",
+        on ? "bg-primary text-primary-foreground" : "bg-muted/60 hover:bg-muted",
+      );
+    return (
+      <div className="space-y-2 p-2">
+        <div className="grid grid-cols-6 gap-1">
+          {HOURS_24.map((h) => (
+            <button
+              key={h}
+              className={cell24(h === h24)}
+              onClick={() => onChange(`${pad(h)}:${pad(m)}`)}
+            >
+              {pad(h)}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-6 gap-1">
+          {MINUTES.map((x) => (
+            <button
+              key={x}
+              className={cell24(x === m)}
+              onClick={() => onChange(`${pad(h24)}:${pad(x)}`)}
+            >
+              :{pad(x)}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
   const pm = h24 >= 12;
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   const set = (h: number, min: number, p: boolean) =>
@@ -190,7 +225,7 @@ export const formatTime = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
   const d = new Date();
   d.setHours(h ?? 0, m ?? 0, 0, 0);
-  return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return formatClock(d);
 };
 
 /** Date + time picker; value is an ISO string or null. */
@@ -238,6 +273,7 @@ export function DateTimePick({
               day: "numeric",
               hour: "numeric",
               minute: "2-digit",
+              ...timeOpts(),
             })}
           </span>
         ) : (
