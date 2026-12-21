@@ -55,10 +55,25 @@ export async function showNotification(
   sticky = false,
 ) {
   if (isNativeApp()) {
-    const LN = (window as any).Capacitor.Plugins.LocalNotifications;
+    const LN = (
+      window as unknown as {
+        Capacitor: {
+          Plugins: { LocalNotifications: { schedule(o: { notifications: unknown[] }): Promise<unknown> } };
+        };
+      }
+    ).Capacitor.Plugins.LocalNotifications;
     try {
       await LN.schedule({
-        notifications: [{ id: reminderId(`now:${url}:${title}`), title, body, extra: { url } }],
+        notifications: [
+          {
+            id: reminderId(`now:${url}:${title}`),
+            title,
+            body,
+            smallIcon: "ic_stat_sabr",
+            iconColor: "#1D9E75",
+            extra: { url },
+          },
+        ],
       });
       return true;
     } catch {

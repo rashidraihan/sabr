@@ -26,6 +26,8 @@ export function useCheckIn() {
             });
           } else if (r.rankAfter > r.rankBefore) {
             toast(`Rank up: ${RANKS[r.rankAfter]?.name}`, { description: r.title });
+          } else if (done && task?.kind === "task") {
+            toast("Task done", { id: "task-done", duration: 1800 });
           }
         },
         onError: () => toast.error("Couldn't save that"),

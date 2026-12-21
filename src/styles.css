@@ -358,3 +358,52 @@ html[data-theme-changing="true"] *::after {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ---------- Pop-up messages ----------
+   They follow light/dark like the rest of the app and always carry the Sabr icon;
+   a red dot on the icon marks a problem. */
+[data-sonner-toaster] {
+  --normal-bg: var(--popover) !important;
+  --normal-text: var(--popover-foreground) !important;
+  --normal-border: var(--border) !important;
+  --border-radius: 14px !important;
+}
+html [data-sonner-toast][data-styled="true"] {
+  padding: 10px 12px;
+  gap: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+html [data-sonner-toast][data-styled="true"] [data-icon] {
+  display: none;
+}
+html [data-sonner-toast][data-styled="true"]::before {
+  content: "";
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background-color: #14231c;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5 10 17.5 19 7' fill='none' stroke='%233ddc97' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+html [data-sonner-toast][data-styled="true"][data-type="error"]::before {
+  background-repeat: no-repeat, no-repeat;
+  background-size: 14px, 9px;
+  background-position: center, right 3px top 3px;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5 10 17.5 19 7' fill='none' stroke='%233ddc97' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4' fill='%23e24b4a'/%3E%3C/svg%3E");
+}
+html [data-sonner-toast][data-styled="true"] [data-description] {
+  color: var(--muted-foreground);
+}
+html [data-sonner-toast][data-styled="true"] [data-button] {
+  height: auto;
+  margin-left: auto;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 500;
+}

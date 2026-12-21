@@ -77,14 +77,9 @@ export function FocusTimer({ taskId, taskTitle }: { taskId: string; taskTitle: s
     };
   }, [max, awake]);
 
-  // Load the icon early so the first pop-up shows it.
-  useEffect(() => {
-    new Image().src = "/icons/icon-192.png";
-  }, []);
   const popup = (on: boolean) =>
     toast(on ? "Screen stays on" : "Screen is turned off", {
       id: "focus-awake",
-      icon: <img src="/icons/icon-192.png" alt="" className="size-5 rounded-md" />,
       duration: 1800,
     });
   const openMax = () => {

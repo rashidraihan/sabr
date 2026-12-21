@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { BackupCard } from "@/components/app/BackupCard";
 import { HoursChart } from "@/components/app/HoursChart";
-import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { useToday } from "@/hooks/use-today";
 import { UpdateCard } from "@/components/app/UpdateCard";
 import { categoryOf } from "@/lib/categories";
@@ -30,7 +29,7 @@ import {
   WEEK_STARTS,
   type Range,
 } from "@/lib/stats";
-import { TIME_FORMATS } from "@/lib/time-format";
+import { effectiveTimeFormat, TIME_FORMATS } from "@/lib/time-format";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_main/stats")({
@@ -343,11 +342,11 @@ function StatsPage() {
             <button
               key={f.id}
               role="radio"
-              aria-checked={(me.time_format ?? "auto") === f.id}
+              aria-checked={effectiveTimeFormat(me.time_format) === f.id}
               onClick={() => updateProfile.mutate({ time_format: f.id })}
               className={cn(
                 "rounded-full px-3 py-1 text-xs font-medium",
-                (me.time_format ?? "auto") === f.id ? "bg-card shadow-sm" : "text-muted-foreground",
+                effectiveTimeFormat(me.time_format) === f.id ? "bg-card shadow-sm" : "text-muted-foreground",
               )}
             >
               {f.label}
@@ -356,13 +355,6 @@ function StatsPage() {
         </div>
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4">
-        <div>
-          <h2 className="text-sm font-medium">Appearance</h2>
-          <p className="text-xs text-muted-foreground">Light, dark, or match your device.</p>
-        </div>
-        <ThemeToggle />
-      </section>
     </div>
   );
 }

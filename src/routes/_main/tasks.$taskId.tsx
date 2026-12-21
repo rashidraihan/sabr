@@ -1,3 +1,4 @@
+import { setSectionOverride } from "@/lib/section-theme";
 import { timeOpts } from "@/lib/time-format";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
@@ -93,6 +94,14 @@ function TaskDetail() {
       setNotes(task.notes);
     }
   }, [task?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A habit's page uses the Habits colour everywhere, including pickers and menus.
+  const habitPage = task?.kind === "habit";
+  useEffect(() => {
+    if (!habitPage) return;
+    setSectionOverride("habits");
+    return () => setSectionOverride(null);
+  }, [habitPage]);
 
   if (!task) return null;
 

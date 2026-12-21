@@ -37,19 +37,16 @@ export function timeLeftMs(now: Date, weekStart: 0 | 1 | 6 = 1) {
   };
 }
 
-/** "42m", "7h 26m", "1d 7h", or "12 days": the unit that reads best for how much is left. */
+/** "42m", "7h 26m", or "5d 23h": two units, so the numbers stay exact and never need cutting. */
 export function formatLeft(ms: number): string {
   const left = Math.max(0, ms);
   if (left < HOUR) return `${Math.max(1, Math.ceil(left / MIN))}m`;
   if (left < DAY) {
     const h = Math.floor(left / HOUR);
     const m = Math.floor((left % HOUR) / MIN);
-    return `${h}h ${m}m`;
+    return m ? `${h}h ${m}m` : `${h}h`;
   }
-  if (left < 2 * DAY) {
-    const d = Math.floor(left / DAY);
-    const h = Math.floor((left % DAY) / HOUR);
-    return `${d}d ${h}h`;
-  }
-  return `${Math.floor(left / DAY)} days`; // whole days after today's own remainder
+  const d = Math.floor(left / DAY);
+  const h = Math.floor((left % DAY) / HOUR);
+  return h ? `${d}d ${h}h` : `${d}d`;
 }

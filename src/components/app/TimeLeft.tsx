@@ -3,45 +3,11 @@ import { useEffect, useState } from "react";
 import { profileQuery } from "@/lib/data";
 import { formatLeft, timeLeft, timeLeftMs } from "@/lib/time-left";
 
-const R = 13;
-const CIRCUMFERENCE = 2 * Math.PI * R;
+// Four concentric rings, outer to inner: day, week, month, year.
+const RADII = [29, 23, 17, 11];
+const OPACITY = [1, 0.72, 0.5, 0.32];
 
-function Ring({ pct }: { pct: number }) {
-  // Start empty and fill in, so the rings glide into place when the app opens.
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setShown(pct));
-    return () => cancelAnimationFrame(id);
-  }, [pct]);
-  return (
-    <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden="true">
-      <circle cx="16" cy="16" r={R} fill="none" strokeWidth="3" className="stroke-muted" />
-      <circle
-        cx="16"
-        cy="16"
-        r={R}
-        fill="none"
-        strokeWidth="3"
-        strokeLinecap="round"
-        className="stroke-primary transition-[stroke-dasharray] duration-700 ease-out"
-        strokeDasharray={`${(shown / 100) * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
-        transform="rotate(-90 16 16)"
-      />
-      <text
-        x="16"
-        y="19"
-        textAnchor="middle"
-        fontSize={pct >= 100 ? 7.5 : 9}
-        fontWeight="500"
-        className="fill-foreground tabular"
-      >
-        {pct}%
-      </text>
-    </svg>
-  );
-}
-
-/** A slim strip of rings: how much of the day, week, month and year is still ahead. */
+/** Day, week, month and year left: one dial with a legend, so no number ever gets cut off. */
 export function TimeLeft() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -58,24 +24,65 @@ export function TimeLeft() {
     { k: "Month", v: pct.month, t: formatLeft(ms.month) },
     { k: "Year", v: pct.year, t: formatLeft(ms.year) },
   ];
+
+  // Start empty and fill in, so the rings glide into place when the app opens.
+  const [shown, setShown] = useState([0, 0, 0, 0]);
+  const key = items.map((i) => i.v).join(",");
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(items.map((i) => i.v)));
+    return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
   return (
     <div
-      className="mx-auto grid max-w-3xl grid-cols-4 gap-1.5 px-4 pb-2"
+      className="mx-auto flex max-w-3xl items-center gap-3 px-4 pb-2.5"
       aria-label="Time left in this day, week, month and year"
     >
-      {items.map((i) => (
-        <div
-          key={i.k}
-          className="flex min-w-0 items-center gap-1.5"
-          title={`${i.v}% of this ${i.k.toLowerCase()} left (${i.t})`}
-        >
-          <Ring pct={i.v} />
-          <div className="min-w-0 leading-tight">
-            <div className="text-[10px] text-muted-foreground">{i.k}</div>
-            <div className="truncate text-xs font-medium tabular max-[349px]:hidden">{i.t}</div>
+      <svg viewBox="0 0 68 68" className="size-[60px] shrink-0" aria-hidden="true">
+        {items.map((i, n) => {
+          const r = RADII[n] ?? 11;
+          const c = 2 * Math.PI * r;
+          return (
+            <g key={i.k}>
+              <circle cx="34" cy="34" r={r} fill="none" strokeWidth="4.2" className="stroke-muted" />
+              <circle
+                cx="34"
+                cy="34"
+                r={r}
+                fill="none"
+                strokeWidth="4.2"
+                strokeLinecap="round"
+                strokeOpacity={OPACITY[n]}
+                className="stroke-primary transition-[stroke-dasharray] duration-700 ease-out"
+                strokeDasharray={`${((shown[n] ?? 0) / 100) * c} ${c}`}
+                transform="rotate(-90 34 34)"
+              />
+            </g>
+          );
+        })}
+      </svg>
+      <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-1.5">
+        {items.map((i, n) => (
+          <div
+            key={i.k}
+            className="flex min-w-0 items-start gap-1.5"
+            title={`${i.v}% of this ${i.k.toLowerCase()} left`}
+          >
+            <span
+              className="mt-[3px] size-2 shrink-0 rounded-full bg-primary"
+              style={{ opacity: OPACITY[n] }}
+              aria-hidden="true"
+            />
+            <div className="min-w-0 leading-tight">
+              <div className="text-[10px] text-muted-foreground">
+                {i.k} <span className="tabular">{i.v}%</span>
+              </div>
+              <div className="whitespace-nowrap text-[13px] font-medium tabular">{i.t}</div>
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

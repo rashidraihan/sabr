@@ -2,8 +2,8 @@
 
 export type TimeFormat = "auto" | "12" | "24";
 
-export const TIME_FORMATS: { id: TimeFormat; label: string }[] = [
-  { id: "auto", label: "Auto" },
+/** The choices shown in Profile. "auto" still exists for settings saved before it was removed. */
+export const TIME_FORMATS: { id: "12" | "24"; label: string }[] = [
   { id: "12", label: "12-hour" },
   { id: "24", label: "24-hour" },
 ];
@@ -15,10 +15,8 @@ export const setTimeFormat = (p: TimeFormat | undefined) => {
   pref = p ?? "auto";
 };
 
-/** True when times should show on a 24-hour clock right now. */
-export function uses24Hour(): boolean {
-  if (pref === "24") return true;
-  if (pref === "12") return false;
+/** Whether the phone itself uses a 24-hour clock. */
+export function deviceUses24Hour(): boolean {
   try {
     const cycle = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions()
       .hourCycle;
@@ -26,6 +24,17 @@ export function uses24Hour(): boolean {
   } catch {
     return false;
   }
+}
+
+/** The clock actually in use: the saved choice, or the phone's own until one is picked. */
+export function effectiveTimeFormat(p: TimeFormat | undefined = pref): "12" | "24" {
+  if (p === "12" || p === "24") return p;
+  return deviceUses24Hour() ? "24" : "12";
+}
+
+/** True when times should show on a 24-hour clock right now. */
+export function uses24Hour(): boolean {
+  return effectiveTimeFormat(pref) === "24";
 }
 
 /** Spread into toLocale*String options so the clock follows the setting. */

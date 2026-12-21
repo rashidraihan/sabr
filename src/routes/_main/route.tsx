@@ -11,6 +11,7 @@ import { TimeLeft } from "@/components/app/TimeLeft";
 import { UpdateWatcher } from "@/components/app/UpdateWatcher";
 import { DB_KEY, profileQuery } from "@/lib/data";
 import { subscribeDB } from "@/lib/store";
+import { useSectionOverride } from "@/lib/section-theme";
 import { setTimeFormat } from "@/lib/time-format";
 import { useAvailableUpdate } from "@/lib/update-state";
 
@@ -62,7 +63,15 @@ function AppLayout() {
   const update = useAvailableUpdate();
   const router = useRouter();
   const { pathname } = useLocation();
-  const section = NAV.find((n) => pathname.startsWith(n.to))?.section ?? "today";
+  const override = useSectionOverride();
+  const section = override ?? NAV.find((n) => pathname.startsWith(n.to))?.section ?? "today";
+  // Mirror it on <body> so pickers and menus (which open outside this page) match its colour.
+  useEffect(() => {
+    document.body.dataset["section"] = section;
+    return () => {
+      delete document.body.dataset["section"];
+    };
+  }, [section]);
   useEffect(() => {
     // Fetch every tab's code up front so the first tap switches without a pause.
     for (const n of NAV) void router.preloadRoute({ to: n.to }).catch(() => {});

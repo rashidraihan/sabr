@@ -103,6 +103,9 @@ export async function syncNativeReminders(tasks: Task[], completions: Completion
           title: r.task.title,
           body: r.body,
           schedule: { at: r.at, allowWhileIdle: true },
+          // The white Sabr shape for the status bar (added to the Android project at build time).
+          smallIcon: "ic_stat_sabr",
+          iconColor: "#1D9E75",
           extra: { url: `/tasks/${r.task.id}` },
         })),
       });

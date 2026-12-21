@@ -65,9 +65,13 @@ export function BackupCard() {
       toast("Nothing new to restore. Everything in this backup is already here.");
       return;
     }
-    toast.success(`Restored ${r.tasks} items, ${r.completions} check-ins and ${r.logs} sessions`, {
+    toast.success(`Restored ${r.tasks} items`, {
+      description: `${r.completions} check-ins and ${r.logs} sessions${
+        r.canUndo ? ". You can undo this for 10 seconds" : ""
+      }`,
       ...(r.canUndo
         ? {
+            duration: 10000,
             action: {
               label: "Undo",
               onClick: () => {

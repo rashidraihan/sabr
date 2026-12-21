@@ -33,6 +33,7 @@ jobs:
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
           mkdir -p android/app/src/main/java/com/rashidraihan/sabr
           cp ../android-plugin/*.java android/app/src/main/java/com/rashidraihan/sabr/
+          cp -r ../android-plugin/res/. android/app/src/main/res/
           pip install pillow
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           python3 - <<'PY'
