@@ -6,7 +6,14 @@ import { Button } from "@/components/ui/button";
 import type { Task } from "@/lib/data";
 import { useUpdateTask } from "@/lib/data";
 import { enableNotifications, getPermission } from "@/lib/notify";
-import { DUE_HOUR, formatBefore, REMIND_PRESET_DAYS, reminderTime } from "@/lib/reminders";
+import {
+  DUE_HOUR,
+  formatBefore,
+  REMIND_PRESET_DAYS,
+  reminderTime,
+  tomorrowMorning,
+} from "@/lib/reminders";
+import { uses24Hour } from "@/lib/time-format";
 import { fromDayKey } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
@@ -201,16 +208,12 @@ export function ReminderCard({ task }: { task: Task }) {
           {[
             { l: "In 15 min", m: 15 },
             { l: "In 1 hour", m: 60 },
-            { l: "Tomorrow 9am", m: -1 },
+            { l: `Tomorrow ${uses24Hour() ? "07:00" : "7am"}`, m: -1 },
           ].map((q) => (
             <button
               key={q.l}
               onClick={() => {
-                const d = q.m > 0 ? new Date(Date.now() + q.m * 60000) : new Date();
-                if (q.m < 0) {
-                  d.setDate(d.getDate() + 1);
-                  d.setHours(9, 0, 0, 0);
-                }
+                const d = q.m > 0 ? new Date(Date.now() + q.m * 60000) : tomorrowMorning();
                 saveAt(d.toISOString());
               }}
               className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"

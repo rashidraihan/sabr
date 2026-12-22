@@ -76,3 +76,12 @@ export function missedDays(due: DayKey | null, today: DayKey): number {
   if (!due || due >= today) return 0;
   return Math.round((fromDayKey(today).getTime() - fromDayKey(due).getTime()) / 86400000);
 }
+
+/** The "Tomorrow" quick pick: tomorrow morning at 7:00. */
+export const TOMORROW_HOUR = 7;
+export function tomorrowMorning(now = new Date()): Date {
+  const d = new Date(now);
+  d.setDate(d.getDate() + 1);
+  d.setHours(TOMORROW_HOUR, 0, 0, 0);
+  return d;
+}

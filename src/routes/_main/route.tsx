@@ -104,7 +104,7 @@ function AppLayout() {
           </nav>
           <ThemeToggle compact />
         </div>
-        <TimeLeft />
+        {pathname === "/today" && <TimeLeft />}
       </header>
       <main key={timeFormat} className="mx-auto max-w-3xl px-4 py-5">
         <Outlet />

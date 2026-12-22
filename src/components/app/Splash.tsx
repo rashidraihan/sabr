@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { profileQuery } from "@/lib/data";
+import { setAppReady } from "@/lib/app-ready";
 import { nameSizeClass, nextArt } from "@/lib/opening";
 
 const SHOW_MS = 3200;
@@ -29,6 +30,11 @@ export function Splash() {
     if (stage !== "out") return;
     const t = window.setTimeout(() => setStage("gone"), FADE_MS);
     return () => window.clearTimeout(t);
+  }, [stage]);
+
+  // Once the opening screen starts to fade, held-back messages may appear.
+  useEffect(() => {
+    if (stage !== "on") setAppReady(true);
   }, [stage]);
 
   if (stage === "gone") return null;

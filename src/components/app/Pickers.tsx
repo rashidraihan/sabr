@@ -209,6 +209,11 @@ export const formatTime = (hhmm: string) => {
 };
 
 /** Date + time picker; value is an ISO string or null. */
+/** The current time as "HH:MM", the starting point when nothing has been picked yet. */
+export function currentTime(now = new Date()): string {
+  return `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
+
 export function DateTimePick({
   value,
   onChange,
@@ -220,7 +225,7 @@ export function DateTimePick({
   const d = value ? new Date(value) : null;
   const [day, setDay] = useState<string>(toDayKey(d ?? new Date()));
   const [time, setTime] = useState<string>(
-    d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : "09:00",
+    d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : currentTime(),
   );
   const save = () => {
     const [h, m] = time.split(":").map(Number);
@@ -234,9 +239,10 @@ export function DateTimePick({
       open={open}
       onOpenChange={(o) => {
         setOpen(o);
-        if (o && d) {
-          setDay(toDayKey(d));
-          setTime(`${pad(d.getHours())}:${pad(d.getMinutes())}`);
+        if (o) {
+          // Start from the saved time, or from right now, and adjust from there.
+          setDay(toDayKey(d ?? new Date()));
+          setTime(d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : currentTime());
         }
       }}
     >
@@ -285,9 +291,9 @@ export function TimePick({
   onChange: (v: string | null) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [time, setTime] = useState(value ?? "08:00");
+  const [time, setTime] = useState(value ?? currentTime());
   return (
-    <Popover open={open} onOpenChange={(o) => (setOpen(o), o && setTime(value ?? "08:00"))}>
+    <Popover open={open} onOpenChange={(o) => (setOpen(o), o && setTime(value ?? currentTime()))}>
       <PopoverTrigger
         aria-label="Daily reminder time"
         className="flex h-11 w-full items-center gap-2 rounded-xl border bg-background px-3 text-sm transition-colors hover:border-primary/60 data-[state=open]:border-primary"

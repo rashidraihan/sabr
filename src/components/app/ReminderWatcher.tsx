@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { completionsQuery, tasksQuery, useUpdateTask, type Task } from "@/lib/data";
 import { isNativeApp, syncNativeReminders } from "@/lib/native-notify";
+import { whenAppReady } from "@/lib/app-ready";
 import { showNotification } from "@/lib/notify";
 import { dailyDue, dueOffsets, formatBefore, missedDays, reminderTime } from "@/lib/reminders";
 import { fromDayKey, toDayKey } from "@/lib/stats";
@@ -13,7 +14,7 @@ function alert(t: Task, body: string) {
   const url = `/tasks/${t.id}`;
   // In the Android app the system notification was already scheduled natively.
   if (!isNativeApp()) void showNotification(t.title, body, url);
-  toast(t.title, { description: body });
+  whenAppReady(() => toast(t.title, { description: body }));
 }
 
 /** Fires due reminders while the app is open (including background tabs). */
