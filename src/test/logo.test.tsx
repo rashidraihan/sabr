@@ -8,8 +8,12 @@ describe("header logo", () => {
     expect(container.textContent).toBe("Sabr.");
     const mark = screen.getByTestId("logo-mark");
     expect(mark.getAttribute("style")).toContain("/icons/logo-mark.png");
-    // The tile keeps following the page colour, and the mark takes the tile's text colour.
-    expect(mark.parentElement?.className).toContain("bg-primary");
-    expect(mark.parentElement?.className).toContain("text-primary-foreground");
+    // The tile keeps following the page colour. The mark is white in light mode on every page,
+    // including Streaks (whose own text colour is dark), and takes the page's tone in dark mode.
+    const tile = mark.parentElement?.className ?? "";
+    expect(tile).toContain("bg-primary");
+    expect(tile).toContain("text-white");
+    expect(tile).toContain("dark:text-primary-foreground");
+    expect(tile).not.toMatch(/(^|\s)text-primary-foreground/);
   });
 });
