@@ -400,3 +400,19 @@ html [data-sonner-toast][data-styled="true"] [data-button] {
   color: var(--primary);
   font-weight: 500;
 }
+
+/* ---------- Orbit (time left) colours ----------
+   Day, week, month and year each get a clearly different colour: Today's green, lime, the
+   Calendar blue and the Profile purple. They follow light and dark mode. */
+:root {
+  --orbit-day: oklch(0.54 0.135 158);
+  --orbit-week: oklch(0.68 0.17 125);
+  --orbit-month: oklch(0.53 0.15 255);
+  --orbit-year: oklch(0.52 0.15 320);
+}
+.dark {
+  --orbit-day: oklch(0.74 0.15 158);
+  --orbit-week: oklch(0.85 0.17 125);
+  --orbit-month: oklch(0.72 0.13 255);
+  --orbit-year: oklch(0.74 0.13 320);
+}

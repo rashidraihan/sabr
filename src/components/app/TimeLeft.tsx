@@ -5,7 +5,7 @@ import { formatLeft, timeLeft, timeLeftMs } from "@/lib/time-left";
 
 // Four concentric rings, outer to inner: day, week, month, year.
 const RADII = [29, 23, 17, 11];
-const OPACITY = [1, 0.72, 0.5, 0.32];
+const COLORS = ["var(--orbit-day)", "var(--orbit-week)", "var(--orbit-month)", "var(--orbit-year)"];
 
 /** Day, week, month and year left: one dial with a legend, so no number ever gets cut off. */
 export function TimeLeft() {
@@ -45,7 +45,14 @@ export function TimeLeft() {
           const c = 2 * Math.PI * r;
           return (
             <g key={i.k}>
-              <circle cx="34" cy="34" r={r} fill="none" strokeWidth="4.2" className="stroke-muted" />
+              <circle
+                cx="34"
+                cy="34"
+                r={r}
+                fill="none"
+                strokeWidth="4.2"
+                className="stroke-muted"
+              />
               <circle
                 cx="34"
                 cy="34"
@@ -53,8 +60,9 @@ export function TimeLeft() {
                 fill="none"
                 strokeWidth="4.2"
                 strokeLinecap="round"
-                strokeOpacity={OPACITY[n]}
-                className="stroke-primary transition-[stroke-dasharray] duration-700 ease-out"
+                data-orbit-ring={i.k}
+                style={{ stroke: COLORS[n] }}
+                className="transition-[stroke-dasharray] duration-700 ease-out"
                 strokeDasharray={`${((shown[n] ?? 0) / 100) * c} ${c}`}
                 transform="rotate(-90 34 34)"
               />
@@ -70,8 +78,8 @@ export function TimeLeft() {
             title={`${i.v}% of this ${i.k.toLowerCase()} left`}
           >
             <span
-              className="mt-[3px] size-2 shrink-0 rounded-full bg-primary"
-              style={{ opacity: OPACITY[n] }}
+              className="mt-[3px] size-2 shrink-0 rounded-full"
+              style={{ backgroundColor: COLORS[n] }}
               aria-hidden="true"
             />
             <div className="min-w-0 leading-tight">
