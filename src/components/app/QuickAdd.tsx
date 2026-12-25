@@ -41,7 +41,7 @@ export function QuickAdd({
         category,
         due_date: planned ? day : null,
       });
-      if (planned) toast.success(`Planned for ${dayLabel}`, { description: "Reminders are set before the day." });
+      if (planned) toast.success(`Planned for ${dayLabel}`);
     } catch (err) {
       setTitle(t);
       toast.error(err instanceof Error ? err.message : "Couldn't add that. Try again.");

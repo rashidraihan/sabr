@@ -203,7 +203,11 @@ export function bucketHours(
     buckets = Array.from({ length: 24 }, (_, h) => ({ key: String(h), label: `${h}`, hours: 0 }));
     keyOf = (l) => String(new Date(l.started_at).getHours());
   } else if (range === "week") {
-    buckets = weekdayLabels(weekStart).map((label, i) => ({ key: addDays(start, i), label, hours: 0 }));
+    buckets = weekdayLabels(weekStart).map((label, i) => ({
+      key: addDays(start, i),
+      label,
+      hours: 0,
+    }));
     keyOf = (l) => l.logged_on;
   } else if (range === "month") {
     const days = fromDayKey(end).getDate();

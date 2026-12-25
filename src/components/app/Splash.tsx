@@ -65,8 +65,7 @@ export function Splash() {
         fetchPriority="high"
         className="opening-art absolute inset-0 h-full w-full"
       />
-      <div className="opening-shade absolute inset-0"
-      />
+      <div className="opening-shade absolute inset-0" />
       <div className="opening-caption absolute inset-x-0 bottom-[9%] mx-auto flex w-full max-w-sm flex-col items-center px-6 text-center">
         <h1
           className="text-6xl font-black leading-none tracking-normal text-opening-accent sm:text-7xl"

@@ -79,7 +79,10 @@ function HabitsPage() {
             <span className="whitespace-nowrap">Reaching a goal opens a slot.</span>
           </p>
         </div>
-        <div className="flex items-center gap-1.5" aria-label={`${active.length} of ${HABIT_LIMIT} slots used`}>
+        <div
+          className="flex items-center gap-1.5"
+          aria-label={`${active.length} of ${HABIT_LIMIT} slots used`}
+        >
           {Array.from({ length: HABIT_LIMIT }, (_, i) => (
             <span
               key={i}
@@ -178,8 +181,9 @@ function HabitsPage() {
           ))}
         </div>
         <p className="mt-2 text-pretty">
-          Each check-in needs a 1-minute voice note about how you did it, and moves the habit up the ranks; Radiant means the goal is reached. Strength
-          rises on days you check in and slips on days you miss — the arrow shows the last change.
+          Each check-in needs a 1-minute voice note about how you did it, and moves the habit up the
+          ranks; Radiant means the goal is reached. Strength rises on days you check in and slips on
+          days you miss — the arrow shows the last change.
         </p>
       </section>
     </div>
@@ -199,7 +203,13 @@ function NewHabit() {
     const t = title.trim();
     if (!t) return;
     try {
-      await create.mutateAsync({ title: t, kind: "habit", category, due_date: null, goal_days: goal });
+      await create.mutateAsync({
+        title: t,
+        kind: "habit",
+        category,
+        due_date: null,
+        goal_days: goal,
+      });
       setTitle("");
       toast.success(`Added — goal ${goal} days`);
     } catch (err) {
@@ -208,7 +218,10 @@ function NewHabit() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border bg-card p-2 focus-within:ring-2 focus-within:ring-ring/30">
+    <form
+      onSubmit={submit}
+      className="rounded-2xl border bg-card p-2 focus-within:ring-2 focus-within:ring-ring/30"
+    >
       <div className="flex items-center gap-2 px-2">
         <Plus className="size-5 shrink-0 text-primary" />
         <input
@@ -239,7 +252,9 @@ function NewHabit() {
             }}
             className={cn(
               "rounded-full px-2.5 py-1 text-xs font-medium",
-              goal === g && custom === "" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+              goal === g && custom === ""
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground",
             )}
           >
             {g} days
@@ -278,7 +293,9 @@ function NewHabit() {
             aria-pressed={category === c.id}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs",
-              category === c.id ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+              category === c.id
+                ? "bg-secondary font-medium text-foreground"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             <span className={cn("size-2 rounded-full", c.dot)} /> {c.label}

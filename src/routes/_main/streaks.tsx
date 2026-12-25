@@ -16,12 +16,14 @@ export const Route = createFileRoute("/_main/streaks")({
       { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
-        content: "Every year of daily check-ins on a contribution-style heat map, plus your busiest periods.",
+        content:
+          "Every year of daily check-ins on a contribution-style heat map, plus your busiest periods.",
       },
       { property: "og:title", content: "Streak board — Sabr" },
       {
         property: "og:description",
-        content: "Every year of daily check-ins on a contribution-style heat map, plus your busiest periods.",
+        content:
+          "Every year of daily check-ins on a contribution-style heat map, plus your busiest periods.",
       },
     ],
   }),
@@ -74,7 +76,8 @@ function StreaksPage() {
         .filter((t) => t !== undefined)
     : [];
   const daysActiveYear = [...activeDays].filter((d) => d >= start && d <= end).length;
-  const periodDays = Math.round((fromDayKey(end).getTime() - fromDayKey(start).getTime()) / 864e5) + 1;
+  const periodDays =
+    Math.round((fromDayKey(end).getTime() - fromDayKey(start).getTime()) / 864e5) + 1;
 
   return (
     <div className="space-y-4">
@@ -105,23 +108,30 @@ function StreaksPage() {
       </div>
 
       <section className="rounded-2xl border bg-card p-3 sm:p-4">
-        <div className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1" role="tablist" aria-label="Year">
-          {[{ id: "last", label: "Last 12 months" }, ...years.map((y) => ({ id: y, label: y }))].map(
-            (o) => (
-              <button
-                key={o.id}
-                role="tab"
-                aria-selected={period === o.id}
-                onClick={() => setPeriod(o.id)}
-                className={cn(
-                  "shrink-0 rounded-full px-3 py-1 text-xs font-medium",
-                  period === o.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
-                )}
-              >
-                {o.label}
-              </button>
-            ),
-          )}
+        <div
+          className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1"
+          role="tablist"
+          aria-label="Year"
+        >
+          {[
+            { id: "last", label: "Last 12 months" },
+            ...years.map((y) => ({ id: y, label: y })),
+          ].map((o) => (
+            <button
+              key={o.id}
+              role="tab"
+              aria-selected={period === o.id}
+              onClick={() => setPeriod(o.id)}
+              className={cn(
+                "shrink-0 rounded-full px-3 py-1 text-xs font-medium",
+                period === o.id
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground",
+              )}
+            >
+              {o.label}
+            </button>
+          ))}
         </div>
         <HeatMap
           start={start}

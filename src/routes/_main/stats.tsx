@@ -311,9 +311,15 @@ function StatsPage() {
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4">
         <div>
           <h2 className="text-sm font-medium">Week starts on</h2>
-          <p className="text-xs text-muted-foreground">Used by the calendar, streak board and charts.</p>
+          <p className="text-xs text-muted-foreground">
+            Used by the calendar, streak board and charts.
+          </p>
         </div>
-        <div className="inline-flex rounded-full bg-muted p-0.5" role="radiogroup" aria-label="Week starts on">
+        <div
+          className="inline-flex rounded-full bg-muted p-0.5"
+          role="radiogroup"
+          aria-label="Week starts on"
+        >
           {WEEK_STARTS.map((w) => (
             <button
               key={w.id}
@@ -346,7 +352,9 @@ function StatsPage() {
               onClick={() => updateProfile.mutate({ time_format: f.id })}
               className={cn(
                 "rounded-full px-3 py-1 text-xs font-medium",
-                effectiveTimeFormat(me.time_format) === f.id ? "bg-card shadow-sm" : "text-muted-foreground",
+                effectiveTimeFormat(me.time_format) === f.id
+                  ? "bg-card shadow-sm"
+                  : "text-muted-foreground",
               )}
             >
               {f.label}
@@ -354,7 +362,6 @@ function StatsPage() {
           ))}
         </div>
       </section>
-
     </div>
   );
 }

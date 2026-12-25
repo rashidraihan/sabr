@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { parseSavedUpdate } from "./update-state";
 
 const saved = (build: number) =>
-  JSON.stringify({ build, version: `1.0.${build}`, url: "https://github.com/rashidraihan/sabr/x.apk" });
+  JSON.stringify({
+    build,
+    version: `1.0.${build}`,
+    url: "https://github.com/rashidraihan/sabr/x.apk",
+  });
 
 describe("saved update", () => {
   it("shows an update that is newer than this build", () => {

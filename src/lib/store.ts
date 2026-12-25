@@ -10,6 +10,8 @@ export type Task = {
   category: string;
   kind: Kind;
   due_date: string | null;
+  /** Optional time of day for the date ("HH:MM"). Without it the due moment is 9:00. */
+  due_time?: string | null;
   reminder_at: string | null;
   reminder_sent: boolean;
   /** Future-task reminders: hours before the due date (9:00 that day). */

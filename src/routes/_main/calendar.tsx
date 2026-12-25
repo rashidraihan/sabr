@@ -6,7 +6,15 @@ import { z } from "zod";
 import { DayAgenda, useDayItems } from "@/components/app/DayAgenda";
 import { useToday } from "@/hooks/use-today";
 import { completionsQuery, profileQuery, tasksQuery, timeLogsQuery } from "@/lib/data";
-import { addDays, fromDayKey, heatLevel, isOnDay, toDayKey, weekdayLabels, weekOffset } from "@/lib/stats";
+import {
+  addDays,
+  fromDayKey,
+  heatLevel,
+  isOnDay,
+  toDayKey,
+  weekdayLabels,
+  weekOffset,
+} from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_main/calendar")({

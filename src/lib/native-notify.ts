@@ -15,9 +15,11 @@ type LocalNotificationsPlugin = {
 
 function plugin(): LocalNotificationsPlugin | undefined {
   if (typeof window === "undefined") return undefined;
-  const cap = (window as unknown as {
-    Capacitor?: { isNativePlatform?: () => boolean; Plugins?: Record<string, unknown> };
-  }).Capacitor;
+  const cap = (
+    window as unknown as {
+      Capacitor?: { isNativePlatform?: () => boolean; Plugins?: Record<string, unknown> };
+    }
+  ).Capacitor;
   if (!cap?.isNativePlatform?.()) return undefined;
   return cap.Plugins?.["LocalNotifications"] as LocalNotificationsPlugin | undefined;
 }
@@ -47,7 +49,7 @@ export async function nativeRequestPermission(): Promise<NotificationPermission>
 export function reminderId(key: string): number {
   let h = 0;
   for (let i = 0; i < key.length; i++) h = (Math.imul(31, h) + key.charCodeAt(i)) | 0;
-  return (h & 0x7fffffff) || 1;
+  return h & 0x7fffffff || 1;
 }
 
 /** Every upcoming reminder as { id, at, body } for the given data. */
@@ -62,7 +64,7 @@ export function upcomingReminders(tasks: Task[], completions: Completion[], now:
     }
     if (t.kind === "task" && t.due_date)
       for (const h of t.remind_before) {
-        const at = reminderTime(t.due_date, h);
+        const at = reminderTime(t.due_date, h, t.due_time);
         if (at > now && !t.reminders_fired.includes(h))
           out.push({ id: reminderId(`${t.id}:before:${h}`), task: t, at, body: "Due soon" });
       }
@@ -77,7 +79,12 @@ export function upcomingReminders(tasks: Task[], completions: Completion[], now:
         at.setDate(at.getDate() + d);
         at.setHours(hh ?? 0, mm ?? 0, 0, 0);
         if (at > now)
-          out.push({ id: reminderId(`${t.id}:daily:${d}:${at.toDateString()}`), task: t, at, body: "Daily check-in" });
+          out.push({
+            id: reminderId(`${t.id}:daily:${d}:${at.toDateString()}`),
+            task: t,
+            at,
+            body: "Daily check-in",
+          });
       }
     }
   }

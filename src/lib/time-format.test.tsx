@@ -1,7 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { TimeGrid } from "@/components/app/Pickers";
-import { effectiveTimeFormat, formatClock, setTimeFormat, timeOpts, uses24Hour } from "./time-format";
+import {
+  effectiveTimeFormat,
+  formatClock,
+  setTimeFormat,
+  timeOpts,
+  uses24Hour,
+} from "./time-format";
 
 const at = (h: number, m: number) => new Date(2026, 11, 19, h, m);
 
@@ -46,7 +52,9 @@ describe("minute ruler", () => {
     setTimeFormat("24");
     render(<TimeGrid value="09:37" onChange={() => {}} />);
     expect(screen.getByText("09:37")).toBeTruthy();
-    expect(screen.getByRole("slider", { name: "Minutes" }).getAttribute("aria-valuenow")).toBe("37");
+    expect(screen.getByRole("slider", { name: "Minutes" }).getAttribute("aria-valuenow")).toBe(
+      "37",
+    );
   });
 
   it("jumps to :00, :15, :30 and :45 with the quick buttons", () => {

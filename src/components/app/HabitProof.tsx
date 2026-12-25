@@ -118,8 +118,8 @@ export function HabitProof() {
           {r.title}
         </h2>
         <p className="mt-2 text-pretty text-sm text-muted-foreground">
-          Talk for one minute about how you did it. The recording runs the full minute and
-          can't be redone.
+          Talk for one minute about how you did it. The recording runs the full minute and can't be
+          redone.
         </p>
 
         <div className="relative mx-auto mt-6 grid size-28 place-items-center">

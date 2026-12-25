@@ -40,7 +40,9 @@ describe("backup in the Android app", () => {
     const result = await downloadBackup();
     expect(result.confirmed).toBe(false);
     expect(result.message).toBe("Opened in Drive. Check there that it saved.");
-    expect(share).toHaveBeenCalledWith(expect.objectContaining({ files: ["file:///cache/x.json"] }));
+    expect(share).toHaveBeenCalledWith(
+      expect.objectContaining({ files: ["file:///cache/x.json"] }),
+    );
   });
 
   it("doesn't mark a backup done when the share menu is dismissed", async () => {
@@ -64,7 +66,10 @@ describe("backup in the Android app", () => {
     const share = vi.fn().mockResolvedValue({ activityType: "nz.mega.android" });
     native({ writeFile }, { share });
     const result = await shareBackup();
-    expect(result).toEqual({ message: "Opened in MEGA. Check there that it saved.", confirmed: false });
+    expect(result).toEqual({
+      message: "Opened in MEGA. Check there that it saved.",
+      confirmed: false,
+    });
   });
 
   it("shares a cached file through the share sheet", async () => {
@@ -101,7 +106,9 @@ describe("document picker", () => {
     const { pickBackupText } = await import("./native-files");
     w.window.Capacitor = {
       isNativePlatform: () => true,
-      Plugins: { OpenDocument: { pick: vi.fn().mockRejectedValue(new Error("Couldn't read that file")) } },
+      Plugins: {
+        OpenDocument: { pick: vi.fn().mockRejectedValue(new Error("Couldn't read that file")) },
+      },
     };
     await expect(pickBackupText()).rejects.toThrow("Couldn't read");
     delete w.window.Capacitor;

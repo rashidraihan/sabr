@@ -79,7 +79,7 @@ export function ReminderWatcher() {
         fired.current.add(key);
         // Several may be due after the app was closed for a while: show only the latest one.
         const closest = Math.min(...due);
-        if (now.getTime() - reminderTime(t.due_date, closest).getTime() < DAY_MS) {
+        if (now.getTime() - reminderTime(t.due_date, closest, t.due_time).getTime() < DAY_MS) {
           const date = fromDayKey(t.due_date).toLocaleDateString(undefined, {
             weekday: "short",
             month: "short",

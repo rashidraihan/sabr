@@ -7,11 +7,19 @@ beforeEach(() => {
   localStorage.clear();
   document.documentElement.classList.remove("dark");
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("theme switching", () => {
   it("switches on the first click and synchronizes header and settings", () => {
-    render(<><ThemeToggle compact /><ThemeToggle /></>);
+    render(
+      <>
+        <ThemeToggle compact />
+        <ThemeToggle />
+      </>,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(screen.getByRole("radio", { name: "Dark" })).toHaveAttribute("aria-checked", "true");
@@ -29,7 +37,9 @@ describe("theme switching", () => {
   });
 
   it("still changes the theme when saving the preference is blocked", () => {
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Blocked"); });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("Blocked");
+    });
     applyThemePref("dark");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(document.documentElement.style.colorScheme).toBe("dark");

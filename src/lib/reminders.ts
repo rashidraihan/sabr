@@ -1,4 +1,5 @@
-// Reminders before a task's due date. Offsets are stored in hours; the due moment is 9:00 that day.
+// Reminders before a task's due date. Offsets are stored in hours; the due moment is the task's time
+// on that day, or 9:00 when it has none.
 import { fromDayKey, type DayKey } from "./stats";
 
 export const REMIND_PRESET_DAYS = [90, 60, 30, 21, 17, 7, 3, 2, 1] as const;
@@ -6,25 +7,29 @@ export const DUE_HOUR = 9;
 
 type ReminderTask = {
   due_date: string | null;
+  due_time?: string | null;
   reminder_at: string | null;
   reminder_sent: boolean;
   remind_before: number[];
   reminders_fired: number[];
 };
 
-export function dueMoment(due: DayKey): Date {
+/** The moment a task is due: its time on that day, or 9:00 when it has no time. */
+export function dueMoment(due: DayKey, time?: string | null): Date {
   const d = fromDayKey(due);
-  d.setHours(DUE_HOUR, 0, 0, 0);
+  const m = time ? /^(\d{1,2}):(\d{2})$/.exec(time) : null;
+  if (m) d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  else d.setHours(DUE_HOUR, 0, 0, 0);
   return d;
 }
 
-export function reminderTime(due: DayKey, hoursBefore: number): Date {
-  return new Date(dueMoment(due).getTime() - hoursBefore * 3600 * 1000);
+export function reminderTime(due: DayKey, hoursBefore: number, time?: string | null): Date {
+  return new Date(dueMoment(due, time).getTime() - hoursBefore * 3600 * 1000);
 }
 
-/** All preset reminders that are still ahead of `now` (used when a date is first set). */
-export function defaultRemindBefore(due: DayKey, now: Date): number[] {
-  return REMIND_PRESET_DAYS.map((d) => d * 24).filter((h) => reminderTime(due, h) > now);
+/** All preset reminders that are still ahead of `now`. */
+export function defaultRemindBefore(due: DayKey, now: Date, time?: string | null): number[] {
+  return REMIND_PRESET_DAYS.map((d) => d * 24).filter((h) => reminderTime(due, h, time) > now);
 }
 
 /** Offsets whose moment has passed and that haven't gone off yet. */
@@ -32,7 +37,7 @@ export function dueOffsets(task: ReminderTask, now: Date): number[] {
   const due = task.due_date;
   if (!due) return [];
   return task.remind_before.filter(
-    (h) => !task.reminders_fired.includes(h) && reminderTime(due, h) <= now,
+    (h) => !task.reminders_fired.includes(h) && reminderTime(due, h, task.due_time) <= now,
   );
 }
 
@@ -43,7 +48,7 @@ export function nextReminder(task: ReminderTask, now: Date): Date | null {
   const due = task.due_date;
   if (due)
     for (const h of task.remind_before)
-      if (!task.reminders_fired.includes(h)) times.push(reminderTime(due, h));
+      if (!task.reminders_fired.includes(h)) times.push(reminderTime(due, h, task.due_time));
   const ahead = times.filter((t) => t > now).sort((a, b) => a.getTime() - b.getTime());
   return ahead[0] ?? null;
 }

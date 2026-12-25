@@ -7,7 +7,8 @@ const REPO = "rashidraihan/sabr";
 const APK_NAME = "sabr.apk";
 
 /** The build number baked in by the Build APK workflow (0 outside the APK). */
-export const CURRENT_BUILD = Number(typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "") || 0;
+export const CURRENT_BUILD =
+  Number(typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "") || 0;
 export const CURRENT_VERSION = `1.0.${CURRENT_BUILD}`;
 
 export type UpdateInfo = { build: number; version: string; url: string };
@@ -74,6 +75,9 @@ export function updateMessage(outcome: UpdateOutcome): { text: string; error: bo
     case "busy":
       return { text: "Already downloading.", error: false };
     default:
-      return { text: "Couldn't download the update. Check your connection and try again.", error: true };
+      return {
+        text: "Couldn't download the update. Check your connection and try again.",
+        error: true,
+      };
   }
 }

@@ -8,14 +8,23 @@ import { bucketHours, buildHeatGrid, mostActive, rangeBounds, weekdayLabels } fr
 describe("start of the week", () => {
   // 2026-11-25 is a Wednesday.
   it("Saturday start", () => {
-    expect(rangeBounds("week", "2026-11-25", 6)).toEqual({ start: "2026-11-21", end: "2026-11-27" });
+    expect(rangeBounds("week", "2026-11-25", 6)).toEqual({
+      start: "2026-11-21",
+      end: "2026-11-27",
+    });
     expect(weekdayLabels(6)[0]).toBe("Sat");
   });
   it("Sunday start", () => {
-    expect(rangeBounds("week", "2026-11-25", 0)).toEqual({ start: "2026-11-22", end: "2026-11-28" });
+    expect(rangeBounds("week", "2026-11-25", 0)).toEqual({
+      start: "2026-11-22",
+      end: "2026-11-28",
+    });
   });
   it("Monday start", () => {
-    expect(rangeBounds("week", "2026-11-25", 1)).toEqual({ start: "2026-11-23", end: "2026-11-29" });
+    expect(rangeBounds("week", "2026-11-25", 1)).toEqual({
+      start: "2026-11-23",
+      end: "2026-11-29",
+    });
   });
   it("week chart starts on the chosen day", () => {
     expect(bucketHours("week", "2026-11-25", [], 6)[0]?.label).toBe("Sat");

@@ -1,7 +1,6 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteAudio } from "./audio-store";
 import { canAddHabit, clampGoal, DEFAULT_GOAL, rankIndex } from "./habits";
-import { defaultRemindBefore } from "./reminders";
 import { toDayKey } from "./stats";
 import { newId, readDB, updateDB, type Task, type TimeLog, type VoiceNote } from "./store";
 
@@ -73,8 +72,8 @@ export function useCreateTask() {
         notes: "",
         reminder_at: null,
         reminder_sent: false,
-        // Future tasks get the standard early reminders; people can change them on the task.
-        remind_before: input.due_date ? defaultRemindBefore(input.due_date, new Date()) : [],
+        // Early reminders are chosen on the task, in the date pop-up ("Remind me earlier").
+        remind_before: [],
         reminders_fired: [],
         alarm: false,
         daily_time: null,
@@ -87,28 +86,6 @@ export function useCreateTask() {
       updateDB((d) => ({ ...d, tasks: [...d.tasks, task] }));
       return task;
     },
-  );
-}
-
-/** Changes a task's due date; reminders start fresh for the new date. */
-export function useSetDueDate() {
-  return useLocalMutation(({ id, due }: { id: string; due: string | null }) =>
-    updateDB((db) => ({
-      ...db,
-      tasks: db.tasks.map((t) =>
-        t.id !== id
-          ? t
-          : {
-              ...t,
-              due_date: due,
-              reminders_fired: [],
-              remind_before:
-                due && (!t.due_date || t.remind_before.length === 0)
-                  ? defaultRemindBefore(due, new Date())
-                  : t.remind_before,
-            },
-      ),
-    })),
   );
 }
 
@@ -154,40 +131,49 @@ export function useDeleteTask() {
  * goal reached; the result tells the screen what changed so it can show it.
  */
 export function useToggleCompletion() {
-  return useLocalMutation(({ taskId, day, done }: { taskId: string; day: string; done: boolean }) => {
-    const result = { title: "", rankBefore: 0, rankAfter: 0, reached: false, goal: 0 };
-    updateDB((db) => {
-      const before = db.completions.filter((c) => c.task_id === taskId).length;
-      const rest = db.completions.filter((c) => !(c.task_id === taskId && c.completed_on === day));
-      const completions = done
-        ? [
-            ...rest,
-            { id: newId(), task_id: taskId, completed_on: day, created_at: new Date().toISOString() },
-          ]
-        : rest;
-      const count = completions.filter((c) => c.task_id === taskId).length;
-      const tasks = db.tasks.map((t) => {
-        if (t.id !== taskId || t.kind !== "habit") return t;
-        Object.assign(result, {
-          title: t.title,
-          goal: t.goal_days,
-          rankBefore: rankIndex(before, t.goal_days),
-          rankAfter: rankIndex(count, t.goal_days),
+  return useLocalMutation(
+    ({ taskId, day, done }: { taskId: string; day: string; done: boolean }) => {
+      const result = { title: "", rankBefore: 0, rankAfter: 0, reached: false, goal: 0 };
+      updateDB((db) => {
+        const before = db.completions.filter((c) => c.task_id === taskId).length;
+        const rest = db.completions.filter(
+          (c) => !(c.task_id === taskId && c.completed_on === day),
+        );
+        const completions = done
+          ? [
+              ...rest,
+              {
+                id: newId(),
+                task_id: taskId,
+                completed_on: day,
+                created_at: new Date().toISOString(),
+              },
+            ]
+          : rest;
+        const count = completions.filter((c) => c.task_id === taskId).length;
+        const tasks = db.tasks.map((t) => {
+          if (t.id !== taskId || t.kind !== "habit") return t;
+          Object.assign(result, {
+            title: t.title,
+            goal: t.goal_days,
+            rankBefore: rankIndex(before, t.goal_days),
+            rankAfter: rankIndex(count, t.goal_days),
+          });
+          if (!t.finished_at && count >= t.goal_days) {
+            result.reached = true;
+            return { ...t, finished_at: new Date().toISOString() };
+          }
+          // Unchecking on the same day the goal was reached puts the habit back in progress.
+          const reachedToday =
+            t.finished_at && toDayKey(new Date(t.finished_at)) === toDayKey(new Date());
+          if (reachedToday && count < t.goal_days) return { ...t, finished_at: null };
+          return t;
         });
-        if (!t.finished_at && count >= t.goal_days) {
-          result.reached = true;
-          return { ...t, finished_at: new Date().toISOString() };
-        }
-        // Unchecking on the same day the goal was reached puts the habit back in progress.
-        const reachedToday =
-          t.finished_at && toDayKey(new Date(t.finished_at)) === toDayKey(new Date());
-        if (reachedToday && count < t.goal_days) return { ...t, finished_at: null };
-        return t;
+        return { ...db, completions, tasks };
       });
-      return { ...db, completions, tasks };
-    });
-    return result;
-  });
+      return result;
+    },
+  );
 }
 
 export function useLogTime() {

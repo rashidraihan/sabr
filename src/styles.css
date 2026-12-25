@@ -315,13 +315,28 @@ html[data-theme-changing="true"] *::after {
 }
 
 /* ---------- Cinematic opening screen ---------- */
-[data-opening-art="cockpit"] { --opening-accent: var(--opening-cockpit); --opening-background: var(--opening-cockpit-bg); }
-[data-opening-art="ghost"] { --opening-accent: var(--opening-ghost); --opening-background: var(--opening-ghost-bg); }
-.opening-shade {
-  background: linear-gradient(to top, var(--opening-background) 8%, color-mix(in oklab, var(--opening-background) 40%, transparent) 40%, transparent 70%);
+[data-opening-art="cockpit"] {
+  --opening-accent: var(--opening-cockpit);
+  --opening-background: var(--opening-cockpit-bg);
 }
-.opening-art { object-fit: cover; }
-.opening-backdrop { display: none; }
+[data-opening-art="ghost"] {
+  --opening-accent: var(--opening-ghost);
+  --opening-background: var(--opening-ghost-bg);
+}
+.opening-shade {
+  background: linear-gradient(
+    to top,
+    var(--opening-background) 8%,
+    color-mix(in oklab, var(--opening-background) 40%, transparent) 40%,
+    transparent 70%
+  );
+}
+.opening-art {
+  object-fit: cover;
+}
+.opening-backdrop {
+  display: none;
+}
 @media (min-aspect-ratio: 4/5) {
   .opening-art {
     object-fit: contain;
@@ -336,23 +351,47 @@ html[data-theme-changing="true"] *::after {
   }
 }
 .opening-screen[data-ready="true"] .opening-art {
-  animation: opening-arrive 0.9s ease-out both, opening-drift 5s ease-out both;
+  animation:
+    opening-arrive 0.9s ease-out both,
+    opening-drift 5s ease-out both;
 }
-@keyframes opening-drift { from { scale: 1.025; } to { scale: 1; } }
-.opening-art, .opening-caption { opacity: 0; }
+@keyframes opening-drift {
+  from {
+    scale: 1.025;
+  }
+  to {
+    scale: 1;
+  }
+}
+.opening-art,
+.opening-caption {
+  opacity: 0;
+}
 .opening-screen[data-ready="true"] .opening-caption {
   animation: opening-arrive 0.7s 0.15s ease-out both;
 }
-.opening-out { animation: opening-leave 0.5s ease-in-out both; }
+.opening-out {
+  animation: opening-leave 0.5s ease-in-out both;
+}
 @keyframes opening-arrive {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes opening-leave {
-  to { opacity: 0; }
+  to {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .opening-screen .opening-art, .opening-screen .opening-caption, .opening-out {
+  .opening-screen .opening-art,
+  .opening-screen .opening-caption,
+  .opening-out {
     animation-duration: 0.01s !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
@@ -382,7 +421,8 @@ html [data-sonner-toast][data-styled="true"]:not([data-type="loading"]) {
 }
 html [data-sonner-toast][data-styled="true"][data-type="error"] {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4' fill='%23e24b4a' stroke='%23ffffff' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat 33px calc(50% - 15px) / 11px 11px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4' fill='%23e24b4a' stroke='%23ffffff' stroke-width='1.2'/%3E%3C/svg%3E")
+      no-repeat 33px calc(50% - 15px) / 11px 11px,
     url("/icons/toast-icon.png") no-repeat 12px center / 28px 28px,
     var(--normal-bg);
 }

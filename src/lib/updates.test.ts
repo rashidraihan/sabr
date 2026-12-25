@@ -3,8 +3,15 @@ import { afterEach } from "vitest";
 import { checkForUpdate, parseBuild, startUpdate, updateMessage } from "./updates";
 
 const release = (tag: string, assets: { name: string; browser_download_url: string }[]) =>
-  vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ tag_name: tag, assets }) });
-const APK = [{ name: "sabr.apk", browser_download_url: "https://github.com/rashidraihan/sabr/releases/download/v1.0.9/sabr.apk" }];
+  vi
+    .fn()
+    .mockResolvedValue({ ok: true, status: 200, json: async () => ({ tag_name: tag, assets }) });
+const APK = [
+  {
+    name: "sabr.apk",
+    browser_download_url: "https://github.com/rashidraihan/sabr/releases/download/v1.0.9/sabr.apk",
+  },
+];
 
 describe("update check", () => {
   it("reads build numbers from release tags", () => {
@@ -39,7 +46,11 @@ describe("update check", () => {
 
 type Win = { Capacitor?: unknown };
 const w = globalThis as unknown as { window: Win };
-const info = { build: 9, version: "1.0.9", url: "https://github.com/rashidraihan/sabr/releases/download/v1.0.9/sabr.apk" };
+const info = {
+  build: 9,
+  version: "1.0.9",
+  url: "https://github.com/rashidraihan/sabr/releases/download/v1.0.9/sabr.apk",
+};
 afterEach(() => {
   delete w.window.Capacitor;
 });
@@ -65,7 +76,9 @@ describe("starting an update", () => {
   });
 
   it("reports the one-time permission request", async () => {
-    const err = Object.assign(new Error("Allow installing from Sabr"), { code: "NEEDS_PERMISSION" });
+    const err = Object.assign(new Error("Allow installing from Sabr"), {
+      code: "NEEDS_PERMISSION",
+    });
     withPlugins({ AppUpdate: { install: vi.fn().mockRejectedValue(err), addListener: vi.fn() } });
     expect(await startUpdate(info)).toBe("needs-permission");
   });
@@ -78,7 +91,9 @@ describe("starting an update", () => {
   });
 
   it("fails cleanly when the download breaks", async () => {
-    withPlugins({ AppUpdate: { install: vi.fn().mockRejectedValue(new Error("Download failed")) } });
+    withPlugins({
+      AppUpdate: { install: vi.fn().mockRejectedValue(new Error("Download failed")) },
+    });
     expect(await startUpdate(info)).toBe("failed");
     expect(updateMessage("failed").error).toBe(true);
     expect(updateMessage("installing").error).toBe(false);

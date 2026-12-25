@@ -33,11 +33,7 @@ export function HabitCard({
     <article className="rounded-2xl border bg-card p-4">
       <div className="flex items-start gap-3">
         <RankBadge index={rank} className="size-10" />
-        <Link
-          to="/tasks/$taskId"
-          params={{ taskId: task.id }}
-          className="min-w-0 flex-1"
-        >
+        <Link to="/tasks/$taskId" params={{ taskId: task.id }} className="min-w-0 flex-1">
           <h3 className="truncate text-[15px] font-medium">{task.title}</h3>
           <p className="text-xs text-muted-foreground">
             <span className={cn("font-semibold", rankText(rank))}>{RANKS[rank]?.name}</span>
@@ -59,7 +55,9 @@ export function HabitCard({
             type="button"
             role="checkbox"
             aria-checked={doneToday}
-            aria-label={doneToday ? `Uncheck "${task.title}" for today` : `Check in "${task.title}" for today`}
+            aria-label={
+              doneToday ? `Uncheck "${task.title}" for today` : `Check in "${task.title}" for today`
+            }
             onClick={() => onToggle(!doneToday)}
             className={cn(
               "grid size-10 shrink-0 place-items-center rounded-xl border-2 transition-all active:scale-90",
@@ -112,7 +110,10 @@ export function HabitCard({
           aria-valuemax={100}
         >
           <div
-            className={cn("h-full rounded-full transition-[width] duration-500", TONE_BG[progressTone(strength)])}
+            className={cn(
+              "h-full rounded-full transition-[width] duration-500",
+              TONE_BG[progressTone(strength)],
+            )}
             style={{ width: `${strength}%` }}
           />
         </div>

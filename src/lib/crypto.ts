@@ -43,17 +43,25 @@ async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>) {
 }
 
 export function isLocked(value: unknown): value is LockedBackup {
-  return (
-    !!value && typeof value === "object" && (value as Partial<LockedBackup>).locked === true
-  );
+  return !!value && typeof value === "object" && (value as Partial<LockedBackup>).locked === true;
 }
 
 export async function lockText(text: string, password: string): Promise<LockedBackup> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(password, salt);
-  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text));
-  return { app: "sabr", locked: true, salt: toB64(salt), iv: toB64(iv), data: toB64(new Uint8Array(data)) };
+  const data = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    new TextEncoder().encode(text),
+  );
+  return {
+    app: "sabr",
+    locked: true,
+    salt: toB64(salt),
+    iv: toB64(iv),
+    data: toB64(new Uint8Array(data)),
+  };
 }
 
 export async function unlockText(box: LockedBackup, password: string): Promise<string> {

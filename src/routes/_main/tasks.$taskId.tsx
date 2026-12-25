@@ -4,13 +4,14 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Trash2, X } from "lucide-react";
 import { NotesField } from "@/components/app/NotesField";
-import { DatePick, OptionPick } from "@/components/app/Pickers";
+import { OptionPick } from "@/components/app/Pickers";
 import { missedDays } from "@/lib/reminders";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { FocusTimer } from "@/components/app/FocusTimer";
 import { HabitCard } from "@/components/app/HabitCard";
 import { ReminderCard } from "@/components/app/ReminderCard";
+import { WhenPick } from "@/components/app/WhenPick";
 import { VoiceNotes } from "@/components/app/VoiceNotes";
 import {
   AlertDialog,
@@ -32,12 +33,12 @@ import {
   timeLogsQuery,
   useDeleteTask,
   useDeleteTimeLog,
-  useSetDueDate,
   useUpdateTask,
 } from "@/lib/data";
 import { GOAL_PRESETS } from "@/lib/habits";
 import { formatDuration } from "@/lib/stats";
 import { cn } from "@/lib/utils";
+import { CLEAR_WHEN } from "@/lib/when";
 
 export const Route = createFileRoute("/_main/tasks/$taskId")({
   head: () => ({
@@ -82,7 +83,6 @@ function TaskDetail() {
   const update = useUpdateTask();
   const del = useDeleteTask();
   const checkIn = useCheckIn();
-  const setDue = useSetDueDate();
   const delLog = useDeleteTimeLog();
   const task = tasks.find((t) => t.id === taskId);
 
@@ -250,9 +250,11 @@ function TaskDetail() {
             </span>
           )}
           {task.kind === "task" && (
-            <DatePick
-              value={task.due_date}
-              onChange={(d) => setDue.mutate({ id: task.id, due: d })}
+            <WhenPick
+              task={task}
+              late={late > 0}
+              onSave={(patch) => update.mutate({ id: task.id, patch })}
+              onClear={() => update.mutate({ id: task.id, patch: CLEAR_WHEN })}
             />
           )}
         </div>
@@ -283,7 +285,7 @@ function TaskDetail() {
       {isHabit && <HabitCard task={task} days={days} today={today} />}
       <FocusTimer taskId={task.id} taskTitle={task.title} />
       <VoiceNotes taskId={task.id} onAddToNotes={addToNotes} />
-      <ReminderCard task={task} />
+      {isHabit && <ReminderCard task={task} />}
 
       {taskLogs.length > 0 && (
         <section className="rounded-2xl border bg-card p-4">

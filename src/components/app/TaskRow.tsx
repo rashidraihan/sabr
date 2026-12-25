@@ -1,4 +1,4 @@
-import { timeOpts } from "@/lib/time-format";
+import { formatClock, timeOpts } from "@/lib/time-format";
 import { Link } from "@tanstack/react-router";
 import { Bell, ChevronRight, Clock, Repeat } from "lucide-react";
 import { categoryOf } from "@/lib/categories";
@@ -24,6 +24,10 @@ export function TaskRow({
 }) {
   const cat = categoryOf(task.category);
   const late = task.kind === "task" && !done ? missedDays(task.due_date, today) : 0;
+  // The task's time of day, when it has one: "Today · 19:33".
+  const timeSuffix = task.due_time
+    ? ` · ${formatClock(new Date(2000, 0, 1, ...(task.due_time.split(":").map(Number) as [number, number])))}`
+    : "";
   const reminder = done ? null : nextReminder(task, new Date());
   return (
     <li
@@ -99,6 +103,7 @@ export function TaskRow({
                   month: "short",
                   day: "numeric",
                 })}
+                {timeSuffix}
               </span>
             )}
             {task.due_date && task.kind === "task" && late === 0 && (
@@ -109,6 +114,7 @@ export function TaskRow({
                       month: "short",
                       day: "numeric",
                     })}
+                {timeSuffix}
               </span>
             )}
             {seconds > 0 && (

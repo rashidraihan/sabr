@@ -1,4 +1,9 @@
-import { isNativeApp, nativePermission, nativeRequestPermission, reminderId } from "./native-notify";
+import {
+  isNativeApp,
+  nativePermission,
+  nativeRequestPermission,
+  reminderId,
+} from "./native-notify";
 
 const SW_URL = "/notify-sw.js";
 
@@ -58,7 +63,9 @@ export async function showNotification(
     const LN = (
       window as unknown as {
         Capacitor: {
-          Plugins: { LocalNotifications: { schedule(o: { notifications: unknown[] }): Promise<unknown> } };
+          Plugins: {
+            LocalNotifications: { schedule(o: { notifications: unknown[] }): Promise<unknown> };
+          };
         };
       }
     ).Capacitor.Plugins.LocalNotifications;

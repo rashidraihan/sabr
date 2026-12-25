@@ -1,10 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import {
-  createRouter,
-  isRedirect,
-  rootRouteId,
-  type AnyRedirect,
-} from "@tanstack/react-router";
+import { createRouter, isRedirect, rootRouteId, type AnyRedirect } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";

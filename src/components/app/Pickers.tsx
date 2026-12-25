@@ -7,7 +7,7 @@ import { MinuteRuler } from "@/components/app/MinuteRuler";
 import { formatClock, timeOpts, uses24Hour } from "@/lib/time-format";
 import { cn } from "@/lib/utils";
 
-const pill =
+export const pill =
   "inline-flex h-8 items-center gap-1.5 rounded-full border bg-background px-3 text-xs font-medium transition-colors hover:border-primary/60 data-[state=open]:border-primary";
 
 /** A friendly option list in place of the phone's plain dropdown. */
@@ -190,7 +190,11 @@ export function TimeGrid({ value, onChange }: { value: string; onChange: (v: str
       </div>
       <div className="grid grid-cols-2 gap-1">
         {["AM", "PM"].map((p) => (
-          <button key={p} className={cell((p === "PM") === pm)} onClick={() => set(h12, p === "PM")}>
+          <button
+            key={p}
+            className={cell((p === "PM") === pm)}
+            onClick={() => set(h12, p === "PM")}
+          >
             {p}
           </button>
         ))}

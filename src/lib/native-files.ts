@@ -78,8 +78,7 @@ export async function shareTextFile(name: string, text: string, title: string): 
     encoding: "utf8",
   });
   const res = (await share.share({ title, dialogTitle: title, files: [uri] })) as
-    | { activityType?: string }
-    | undefined;
+    { activityType?: string } | undefined;
   return res?.activityType ?? "";
 }
 

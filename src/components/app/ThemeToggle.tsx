@@ -1,7 +1,13 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
-import { applyThemePref, readThemePref, readDarkTheme, subscribeTheme, type ThemePref } from "@/lib/theme";
+import {
+  applyThemePref,
+  readThemePref,
+  readDarkTheme,
+  subscribeTheme,
+  type ThemePref,
+} from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 const OPTIONS: { id: ThemePref; icon: typeof Sun; label: string }[] = [

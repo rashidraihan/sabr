@@ -134,12 +134,7 @@ export function BackupCard() {
           {busy === "download" ? "Saving…" : native ? "Save to phone" : "Download file"}
         </Button>
         {shareable && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => run("share")}
-            disabled={busy !== null}
-          >
+          <Button size="sm" variant="outline" onClick={() => run("share")} disabled={busy !== null}>
             <Share2 className="size-4" /> {busy === "share" ? "Opening…" : "Cloud"}
           </Button>
         )}
@@ -151,8 +146,7 @@ export function BackupCard() {
         onClick={pickAndRestore}
         disabled={busy !== null}
       >
-        <Upload className="size-4" />{" "}
-        {busy === "import" ? "Restoring…" : "Restore"}
+        <Upload className="size-4" /> {busy === "import" ? "Restoring…" : "Restore"}
       </Button>
       <input
         ref={input}
