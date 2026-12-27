@@ -1,6 +1,6 @@
 // Android app shell: reminders go through the global Capacitor LocalNotifications plugin.
 // No npm package is imported; the shell injects window.Capacitor.
-import { reminderTime } from "./reminders";
+import { reminderTime, stickyTimes } from "./reminders";
 import { toDayKey } from "./stats";
 import type { Completion, Task } from "./store";
 
@@ -78,7 +78,7 @@ export function upcomingReminders(tasks: Task[], completions: Completion[], now:
         const at = new Date(now);
         at.setDate(at.getDate() + d);
         at.setHours(hh ?? 0, mm ?? 0, 0, 0);
-        if (at > now)
+        if (at > now && !t.rest_days?.includes(toDayKey(at)))
           out.push({
             id: reminderId(`${t.id}:daily:${d}:${at.toDateString()}`),
             task: t,
@@ -91,11 +91,45 @@ export function upcomingReminders(tasks: Task[], completions: Completion[], now:
   return out;
 }
 
+type StickyItem = { id: number; title: string; quiet: boolean; times: number[] };
+
+/** Habits with a sticky reminder. `quiet` (done or resting today) clears a showing notification. */
+export function stickyItems(tasks: Task[], completions: Completion[], now: Date): StickyItem[] {
+  const today = toDayKey(now);
+  return tasks
+    .filter((t) => t.kind === "habit" && t.sticky && !t.finished_at && !t.archived)
+    .map((t) => {
+      const skip = new Set(t.rest_days ?? []);
+      for (const c of completions) if (c.task_id === t.id) skip.add(c.completed_on);
+      return {
+        id: reminderId(`${t.id}:sticky`),
+        title: t.title,
+        quiet: skip.has(today),
+        times: stickyTimes(now, skip),
+      };
+    });
+}
+
+/** Hands the sticky list to the app's own Android plugin (android-plugin/StickyPlugin.java). */
+async function syncSticky(tasks: Task[], completions: Completion[]) {
+  const cap = (
+    window as unknown as {
+      Capacitor?: { Plugins?: { Sticky?: { set(o: { items: StickyItem[] }): Promise<unknown> } } };
+    }
+  ).Capacitor;
+  try {
+    await cap?.Plugins?.Sticky?.set({ items: stickyItems(tasks, completions, new Date()) });
+  } catch {
+    /* older app build without the plugin */
+  }
+}
+
 let last = "";
 /** Cancel what's pending and schedule the current set. Safe to call often. */
 export async function syncNativeReminders(tasks: Task[], completions: Completion[]) {
   const p = plugin();
   if (!p) return;
+  void syncSticky(tasks, completions);
   const list = upcomingReminders(tasks, completions, new Date());
   const sig = JSON.stringify(list.map((r) => [r.id, +r.at, r.task.title]));
   if (sig === last) return;

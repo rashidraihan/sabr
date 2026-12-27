@@ -28,6 +28,7 @@ import {
   toDayKey,
   WEEK_STARTS,
   type Range,
+  restDays,
 } from "@/lib/stats";
 import { effectiveTimeFormat, TIME_FORMATS } from "@/lib/time-format";
 import { cn } from "@/lib/utils";
@@ -179,8 +180,12 @@ function StatsPage() {
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
-          { k: "Current streak", v: `${currentStreak(activeDays, today)}`, u: "days" },
-          { k: "Longest streak", v: `${longestStreak(activeDays)}`, u: "days" },
+          {
+            k: "Current streak",
+            v: `${currentStreak(activeDays, today, restDays(tasks))}`,
+            u: "days",
+          },
+          { k: "Longest streak", v: `${longestStreak(activeDays, restDays(tasks))}`, u: "days" },
           { k: "Total focused", v: (totalSeconds / 3600).toFixed(1), u: "hours" },
           { k: "Completion", v: `${rates.overall}`, u: `% this ${range}` },
         ].map((s) => (

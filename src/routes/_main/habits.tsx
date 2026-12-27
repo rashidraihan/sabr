@@ -182,8 +182,9 @@ function HabitsPage() {
         </div>
         <p className="mt-2 text-pretty">
           Each check-in needs a 1-minute voice note about how you did it, and moves the habit up the
-          ranks; Radiant means the goal is reached. Strength rises on days you check in and slips on
-          days you miss — the arrow shows the last change.
+          ranks; Radiant means the goal is reached. A done day closes 10% of the gap to 100%
+          strength; a missed day takes 5% of what you have. One rest day a week changes nothing and
+          keeps your streak.
         </p>
       </section>
     </div>

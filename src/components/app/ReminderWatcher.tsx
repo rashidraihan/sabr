@@ -49,7 +49,10 @@ export function ReminderWatcher() {
         // 2. Habits: every day at a set time, until checked in.
         if (t.kind === "habit") {
           const key = `${t.id}:daily:${today}`;
-          if (!fired.current.has(key) && dailyDue(t, today, now, doneToday.has(t.id))) {
+          if (
+            !fired.current.has(key) &&
+            dailyDue(t, today, now, doneToday.has(t.id) || !!t.rest_days?.includes(today))
+          ) {
             fired.current.add(key);
             alert(t, "Daily check-in");
             update.mutate({ id: t.id, patch: { daily_fired_on: today } });

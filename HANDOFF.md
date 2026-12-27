@@ -40,10 +40,12 @@ fingerprint. The app updates itself from GitHub releases (Profile > Updates, or 
 - Name stays Sabr for now (Dawam was the favourite alternative); app icon unchanged.
 
 ## Still to do (in this order)
-1. Batch 2: rest day, gentler scoring + explanation, optional "V1" milestone at 1/3 of a habit's goal.
+1. Batch 2 is built (rest day, gentler scoring, 7/14/21/90 goals, hourly sticky habit reminder
+   08:00-22:00 via `android-plugin/Sticky*.java`). The "V1" milestone was postponed by Raihan.
+   Confirm on the phone before moving on.
 2. Nav bar: sliding highlight (exists in mockup) plus per-icon animations. Today (check draws) and
    Habits (swords clash) are fixed; suggested C for Calendar and Profile, D for Streaks. Not built.
-3. Sticky notifications (opt-in per task, max 3), richer notification look.
+3. Richer notification look; sticky for tasks (habits already have it).
 4. Automatic weekly backup, evening reminder, long-press "Add task".
 5. Widgets (read-only first). Last.
 

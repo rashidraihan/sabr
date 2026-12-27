@@ -1,6 +1,6 @@
 // Reminders before a task's due date. Offsets are stored in hours; the due moment is the task's time
 // on that day, or 9:00 when it has none.
-import { fromDayKey, type DayKey } from "./stats";
+import { fromDayKey, toDayKey, type DayKey } from "./stats";
 
 export const REMIND_PRESET_DAYS = [90, 60, 30, 21, 17, 7, 3, 2, 1] as const;
 export const DUE_HOUR = 9;
@@ -74,6 +74,22 @@ export function dailyDue(
   const at = new Date(now);
   at.setHours(h ?? 0, m ?? 0, 0, 0);
   return now >= at;
+}
+
+export const STICKY_FROM = 8;
+export const STICKY_TO = 22;
+
+/** Hourly moments (08:00–22:00) still ahead, leaving out the days in `skip`. */
+export function stickyTimes(now: Date, skip: ReadonlySet<DayKey>, days = 30): number[] {
+  const out: number[] = [];
+  for (let d = 0; d < days; d++)
+    for (let h = STICKY_FROM; h <= STICKY_TO; h++) {
+      const at = new Date(now);
+      at.setDate(at.getDate() + d);
+      at.setHours(h, 0, 0, 0);
+      if (at > now && !skip.has(toDayKey(at))) out.push(at.getTime());
+    }
+  return out;
 }
 
 /** Days a task is past its date (0 when not missed). */

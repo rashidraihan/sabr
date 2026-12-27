@@ -1,7 +1,15 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { RankBadge, RankLadder, rankText } from "@/components/app/RankBadge";
-import { checkInsForRank, habitStrength, rankIndex, RANKS, strengthChange } from "@/lib/habits";
-import type { Task } from "@/lib/data";
+import {
+  checkInsForRank,
+  habitStrength,
+  rankIndex,
+  RANKS,
+  restInWeek,
+  strengthChange,
+} from "@/lib/habits";
+import { profileQuery, useUpdateTask, type Task } from "@/lib/data";
 import { progressTone, toDayKey } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
@@ -25,9 +33,15 @@ export function HabitCard({
   const toNext = next ? checkInsForRank(rank + 1, task.goal_days) - checkIns : 0;
   const start = [toDayKey(new Date(task.created_at)), ...days].sort()[0] ?? today;
   const end = task.finished_at ? toDayKey(new Date(task.finished_at)) : today;
-  const strength = habitStrength(days, start, end);
-  const change = strengthChange(days, start, end);
+  const rest = new Set(task.rest_days ?? []);
+  const strength = habitStrength(days, start, end, rest);
+  const change = strengthChange(days, start, end, rest);
   const doneToday = days.has(today);
+  const update = useUpdateTask();
+  const { data: profile } = useQuery(profileQuery);
+  const used = restInWeek(task.rest_days ?? [], today, profile?.week_start ?? 1);
+  const resting = !doneToday && rest.has(today);
+  const setRest = (rest_days: string[]) => update.mutate({ id: task.id, patch: { rest_days } });
 
   return (
     <article className="rounded-2xl border bg-card p-4">
@@ -118,6 +132,33 @@ export function HabitCard({
           />
         </div>
       </div>
+
+      {!task.finished_at && !doneToday && (
+        <div className="mt-3 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>
+            {resting
+              ? "Resting today. No penalty."
+              : used
+                ? "Rest day used this week."
+                : "1 rest day left this week."}
+          </span>
+          {(resting || !used) && (
+            <button
+              type="button"
+              className="shrink-0 rounded-full border px-4 py-2 font-medium text-foreground"
+              onClick={() =>
+                setRest(
+                  resting
+                    ? (task.rest_days ?? []).filter((d) => d !== today)
+                    : [...(task.rest_days ?? []), today],
+                )
+              }
+            >
+              {resting ? "Undo rest" : "Rest today"}
+            </button>
+          )}
+        </div>
+      )}
     </article>
   );
 }

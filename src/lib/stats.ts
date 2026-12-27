@@ -21,27 +21,36 @@ export function addDays(key: DayKey, n: number): DayKey {
 }
 
 /**
- * Consecutive days with at least one check-in, ending today.
- * If today has no check-in yet, the streak still counts through yesterday.
+ * Consecutive active days ending today. If today has no check-in yet, the streak still counts
+ * through yesterday. Rest days don't add to it and don't break it.
  */
-export function currentStreak(days: Iterable<DayKey>, today: DayKey): number {
+export function currentStreak(
+  days: Iterable<DayKey>,
+  today: DayKey,
+  rest: ReadonlySet<DayKey> = new Set(),
+): number {
   const set = new Set(days);
-  let cursor = set.has(today) ? today : addDays(today, -1);
-  let count = 0;
-  while (set.has(cursor)) {
-    count++;
-    cursor = addDays(cursor, -1);
+  let d = set.has(today) ? today : addDays(today, -1);
+  let n = 0;
+  while (set.has(d) || rest.has(d)) {
+    if (set.has(d)) n++;
+    d = addDays(d, -1);
   }
-  return count;
+  return n;
 }
 
-export function longestStreak(days: Iterable<DayKey>): number {
-  const sorted = [...new Set(days)].sort();
+export function longestStreak(
+  days: Iterable<DayKey>,
+  rest: ReadonlySet<DayKey> = new Set(),
+): number {
+  const set = new Set(days);
   let best = 0;
   let run = 0;
   let prev: DayKey | null = null;
-  for (const d of sorted) {
-    run = prev !== null && addDays(prev, 1) === d ? run + 1 : 1;
+  for (const d of [...set].sort()) {
+    let next: DayKey | null = prev ? addDays(prev, 1) : null;
+    while (next && next < d && rest.has(next)) next = addDays(next, 1);
+    run = next === d ? run + 1 : 1;
     best = Math.max(best, run);
     prev = d;
   }
@@ -277,4 +286,9 @@ export function isOnDay(
   if (completedDays.size > 0) return false;
   if (day === today) return task.due_date === null || task.due_date <= today;
   return task.due_date === day && day > today;
+}
+
+/** Every rest day taken on any habit. */
+export function restDays(tasks: { rest_days?: string[] }[]): Set<DayKey> {
+  return new Set(tasks.flatMap((t) => t.rest_days ?? []));
 }

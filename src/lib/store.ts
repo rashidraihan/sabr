@@ -24,6 +24,10 @@ export type Task = {
   daily_time: string | null;
   /** Day the daily reminder last went off. */
   daily_fired_on: string | null;
+  /** Habits: days taken off without penalty (at most one per week). */
+  rest_days?: string[];
+  /** Habits: pinned phone notification every hour until checked in. */
+  sticky?: boolean;
   /** Habits only: how many check-in days reach the goal. */
   goal_days: number;
   /** Habits only: when the goal was reached (frees one of the 3 habit slots). */

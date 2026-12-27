@@ -1,10 +1,10 @@
 // Habit rules: goals, the 3-slot limit, ranks and strength. Pure functions, easy to test.
-import { addDays, type DayKey } from "./stats";
+import { addDays, fromDayKey, weekOffset, type DayKey, type WeekStart } from "./stats";
 
 /** At most this many habits can be in progress at once. */
 export const HABIT_LIMIT = 3;
 /** Goal choices offered first (days of check-ins). People can also type their own. */
-export const GOAL_PRESETS = [14, 21, 90] as const;
+export const GOAL_PRESETS = [7, 14, 21, 90] as const;
 export const DEFAULT_GOAL = 21;
 export const MIN_GOAL = 3;
 export const MAX_GOAL = 365;
@@ -25,7 +25,7 @@ export function clampGoal(days: number): number {
   return Math.min(MAX_GOAL, Math.max(MIN_GOAL, Math.round(days)));
 }
 
-/** The next default goal after reaching one (14 → 21 → 90 → double). */
+/** The next default goal after reaching one (7 → 14 → 21 → 90 → double). */
 export function nextGoal(current: number): number {
   return GOAL_PRESETS.find((g) => g > current) ?? clampGoal(current * 2);
 }
@@ -58,36 +58,56 @@ export function checkInsForRank(i: number, goal: number): number {
   return Math.ceil((i * goal) / TOP);
 }
 
-/** How much each day moves strength: a done day closes 10% of the gap to 100%, a missed day loses 10%. */
-export const STRENGTH_STEP = 0.1;
+/** A done day closes 10% of the gap to 100%; a missed day loses 5% of the current strength. */
+export const STRENGTH_GAIN = 0.1;
+export const STRENGTH_LOSS = 0.05;
 
-/**
- * Habit strength 0–100. Goes up with every checked day and down with every missed day,
- * from `start` to `end`. The last day only counts once it's checked (the day isn't over yet).
- */
-export function habitStrength(done: Set<DayKey>, start: DayKey, end: DayKey): number {
+const NONE: ReadonlySet<DayKey> = new Set();
+
+/** Strength (0–1) after every day from `start` to `end`. Rest days change nothing. */
+function strengthThrough(
+  done: Set<DayKey>,
+  start: DayKey,
+  end: DayKey,
+  rest: ReadonlySet<DayKey>,
+): number {
   let s = 0;
   for (let d = start; d <= end; d = addDays(d, 1)) {
-    const hit = done.has(d);
-    if (d === end && !hit) break;
-    s += STRENGTH_STEP * ((hit ? 1 : 0) - s);
+    if (done.has(d)) s += STRENGTH_GAIN * (1 - s);
+    else if (!rest.has(d)) s -= STRENGTH_LOSS * s;
   }
-  return Math.round(s * 100);
-}
-
-/** Strength after every day from `start` to `end`, all counted (misses included). */
-function strengthThrough(done: Set<DayKey>, start: DayKey, end: DayKey): number {
-  let s = 0;
-  for (let d = start; d <= end; d = addDays(d, 1)) s += STRENGTH_STEP * ((done.has(d) ? 1 : 0) - s);
   return s;
 }
 
-/** How much strength moved on the latest counted day (e.g. +8 after a check-in, -6 after a miss). */
-export function strengthChange(done: Set<DayKey>, start: DayKey, end: DayKey): number {
-  // If today isn't checked yet, the latest counted day is yesterday.
+/** Habit strength 0–100. The last day only counts once it's checked (it isn't over yet). */
+export function habitStrength(
+  done: Set<DayKey>,
+  start: DayKey,
+  end: DayKey,
+  rest: ReadonlySet<DayKey> = NONE,
+): number {
   const last = done.has(end) ? end : addDays(end, -1);
+  return Math.round(strengthThrough(done, start, last, rest) * 100);
+}
+
+/** How much strength moved on the latest counted day (up after a check-in, down after a miss). */
+export function strengthChange(
+  done: Set<DayKey>,
+  start: DayKey,
+  end: DayKey,
+  rest: ReadonlySet<DayKey> = NONE,
+): number {
+  let last = done.has(end) ? end : addDays(end, -1);
+  while (last >= start && rest.has(last) && !done.has(last)) last = addDays(last, -1);
   if (last < start) return 0;
-  const after = Math.round(strengthThrough(done, start, last) * 100);
-  const before = Math.round(strengthThrough(done, start, addDays(last, -1)) * 100);
+  const after = Math.round(strengthThrough(done, start, last, rest) * 100);
+  const before = Math.round(strengthThrough(done, start, addDays(last, -1), rest) * 100);
   return after - before;
+}
+
+/** The rest day already taken in the week containing `day`, if any (one per week). */
+export function restInWeek(rest: DayKey[], day: DayKey, weekStart: WeekStart): DayKey | null {
+  const first = addDays(day, -weekOffset(fromDayKey(day), weekStart));
+  const last = addDays(first, 6);
+  return rest.find((d) => d >= first && d <= last) ?? null;
 }

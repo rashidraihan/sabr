@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
         // Local plugins must be registered before the bridge starts.
         registerPlugin(OpenDocumentPlugin.class);
         registerPlugin(AppUpdatePlugin.class);
+        registerPlugin(StickyPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

@@ -5,7 +5,14 @@ import { HeatMap } from "@/components/app/HeatMap";
 import { useToday } from "@/hooks/use-today";
 import { categoryOf } from "@/lib/categories";
 import { completionsQuery, profileQuery, tasksQuery } from "@/lib/data";
-import { addDays, currentStreak, fromDayKey, longestStreak, mostActive } from "@/lib/stats";
+import {
+  addDays,
+  currentStreak,
+  fromDayKey,
+  longestStreak,
+  mostActive,
+  restDays,
+} from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_main/streaks")({
@@ -91,8 +98,8 @@ function StreaksPage() {
 
       <div className="grid grid-cols-3 gap-2">
         {[
-          { k: "Current streak", v: currentStreak(activeDays, today), u: "days" },
-          { k: "Longest streak", v: longestStreak(activeDays), u: "days" },
+          { k: "Current streak", v: currentStreak(activeDays, today, restDays(tasks)), u: "days" },
+          { k: "Longest streak", v: longestStreak(activeDays, restDays(tasks)), u: "days" },
           { k: "Active days", v: daysActiveYear, u: `/ ${periodDays}` },
         ].map((s) => (
           <div key={s.k} className="rounded-2xl border bg-card p-3">

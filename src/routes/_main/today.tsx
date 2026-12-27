@@ -5,7 +5,7 @@ import { DayAgenda, useDayItems } from "@/components/app/DayAgenda";
 import { StreakBar } from "@/components/app/StreakBar";
 import { useToday } from "@/hooks/use-today";
 import { completionsQuery, tasksQuery, timeLogsQuery } from "@/lib/data";
-import { currentStreak, fromDayKey, longestStreak, progressTone } from "@/lib/stats";
+import { currentStreak, fromDayKey, longestStreak, progressTone, restDays } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
 const TONE_BG = { low: "bg-tone-low", mid: "bg-tone-mid", high: "bg-tone-high" } as const;
@@ -38,6 +38,7 @@ export const Route = createFileRoute("/_main/today")({
 
 function TodayPage() {
   const today = useToday();
+  const { data: tasks } = useSuspenseQuery(tasksQuery);
   const { data: completions } = useSuspenseQuery(completionsQuery);
   const activeDays = useMemo(() => new Set(completions.map((c) => c.completed_on)), [completions]);
   const { done, total, pct } = useDayItems(today, today);
@@ -45,8 +46,8 @@ function TodayPage() {
   return (
     <div className="space-y-4">
       <StreakBar
-        streak={currentStreak(activeDays, today)}
-        best={longestStreak(activeDays)}
+        streak={currentStreak(activeDays, today, restDays(tasks))}
+        best={longestStreak(activeDays, restDays(tasks))}
         activeDays={activeDays}
         today={today}
       />
