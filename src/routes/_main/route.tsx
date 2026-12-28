@@ -4,6 +4,7 @@ import { BarChart3, CalendarCheck2, CalendarDays, Grid3x3, Swords } from "lucide
 import { useEffect } from "react";
 import { HabitProof } from "@/components/app/HabitProof";
 import { Logo } from "@/components/app/Logo";
+import { Celebration } from "@/components/app/Celebration";
 import { ReminderWatcher } from "@/components/app/ReminderWatcher";
 import { Splash } from "@/components/app/Splash";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
@@ -124,6 +125,7 @@ function AppLayout() {
         </div>
       </nav>
       <ReminderWatcher />
+      <Celebration />
     </div>
   );
 }

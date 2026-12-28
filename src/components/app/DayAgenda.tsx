@@ -1,12 +1,32 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { SwipeRow } from "@/components/app/SwipeList";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { deleteLater, usePendingDeletes } from "@/lib/pending-delete";
 import { Link } from "@tanstack/react-router";
 import { QuickAdd } from "@/components/app/QuickAdd";
 import { TaskRow } from "@/components/app/TaskRow";
 import { CATEGORIES, type CategoryId } from "@/lib/categories";
 import { useCheckIn } from "@/hooks/use-check-in";
-import { completionsQuery, tasksQuery, timeLogsQuery, type Task } from "@/lib/data";
+import {
+  completionsQuery,
+  tasksQuery,
+  timeLogsQuery,
+  useDeleteTask,
+  useReorderTasks,
+  type Task,
+} from "@/lib/data";
 import { completionRate, isOnDay } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +61,15 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
   const [showDone, setShowDone] = useState(day !== today);
   const { items, isDone } = useDayItems(day, today);
   const locked = day > today;
+  const remove = useDeleteTask();
+  const reorder = useReorderTasks();
+  const hidden = usePendingDeletes();
+  const [confirm, setConfirm] = useState<Task | null>(null);
+
+  const drop = (t: Task) => {
+    const undo = deleteLater(t.id, () => remove.mutate(t.id));
+    toast(`Deleted “${t.title}”`, { duration: 5000, action: { label: "Undo", onClick: undo } });
+  };
 
   const seconds = useMemo(() => {
     const m = new Map<string, number>();
@@ -49,21 +78,32 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
     return m;
   }, [logs, day]);
 
-  const visible = items.filter((t) => filter === "all" || t.category === filter);
+  const visible = items.filter(
+    (t) => !hidden.has(t.id) && (filter === "all" || t.category === filter),
+  );
   const habits = visible.filter((t) => t.kind === "habit");
   const openTasks = visible.filter((t) => t.kind === "task" && !isDone(t));
   const doneTasks = visible.filter((t) => t.kind === "task" && isDone(t));
 
   const row = (t: Task) => (
-    <TaskRow
+    <SwipeRow
       key={t.id}
-      task={t}
-      today={today}
-      locked={locked}
+      id={t.id}
       done={isDone(t)}
-      seconds={seconds.get(t.id) ?? 0}
-      onToggle={(done) => checkIn(t.id, day, done)}
-    />
+      canToggle={!locked}
+      onToggle={() => checkIn(t.id, day, !isDone(t))}
+      onDelete={() => (t.kind === "habit" ? setConfirm(t) : drop(t))}
+      onReorder={(ids) => reorder.mutate(ids)}
+    >
+      <TaskRow
+        task={t}
+        today={today}
+        locked={locked}
+        done={isDone(t)}
+        seconds={seconds.get(t.id) ?? 0}
+        onToggle={(done) => checkIn(t.id, day, done)}
+      />
+    </SwipeRow>
   );
 
   return (
@@ -118,14 +158,14 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
               Planned items — you can check them off on the day.
             </p>
           )}
-          {habits.length > 0 && (
-            <List title="Habits" count={`${habits.filter(isDone).length}/${habits.length}`}>
-              {habits.map(row)}
-            </List>
-          )}
           {openTasks.length > 0 && (
             <List title={day > today ? "Planned tasks" : "Tasks"} count={String(openTasks.length)}>
               {openTasks.map(row)}
+            </List>
+          )}
+          {habits.length > 0 && (
+            <List title="Habits" count={`${habits.filter(isDone).length}/${habits.length}`}>
+              {habits.map(row)}
             </List>
           )}
           {doneTasks.length > 0 && (
@@ -153,6 +193,18 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
           )}
         </div>
       )}
+      <AlertDialog open={!!confirm} onOpenChange={(open) => !open && setConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete “{confirm?.title}”?</AlertDialogTitle>
+            <AlertDialogDescription>Its history goes with it.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => confirm && drop(confirm)}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

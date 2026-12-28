@@ -1,13 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
-import {
-  completionsQuery,
-  tasksQuery,
-  useToggleCompletion,
-  useUpdateTask,
-  type Task,
-} from "@/lib/data";
+import { completionsQuery, tasksQuery, useUpdateTask, type Task } from "@/lib/data";
+import { useCheckIn } from "@/hooks/use-check-in";
+import { readDB } from "@/lib/store";
 import { isNativeApp, syncNativeReminders, takeStickyDone } from "@/lib/native-notify";
 import { whenAppReady } from "@/lib/app-ready";
 import { showNotification } from "@/lib/notify";
@@ -29,21 +25,25 @@ export function ReminderWatcher() {
   const { data: completions } = useQuery(completionsQuery);
   const update = useUpdateTask();
   const fired = useRef(new Set<string>());
-  const toggle = useToggleCompletion();
-  const markDone = toggle.mutate;
+  const checkIn = useCheckIn();
+  const checkInRef = useRef(checkIn);
+  checkInRef.current = checkIn;
 
-  // "Check in" / "Done" tapped on a sticky notification: mark it for today.
+  // "Check in" / "Done" tapped on a sticky notification. Habits still ask for the voice note.
   useEffect(() => {
     const take = () =>
       void takeStickyDone().then((taskId) => {
         if (!taskId) return;
-        markDone({ taskId, day: toDayKey(new Date()), done: true });
-        whenAppReady(() => toast("Marked done"));
+        const day = toDayKey(new Date());
+        const done = readDB().completions.some(
+          (c) => c.task_id === taskId && c.completed_on === day,
+        );
+        if (!done) checkInRef.current(taskId, day, true);
       });
     take();
     document.addEventListener("visibilitychange", take);
     return () => document.removeEventListener("visibilitychange", take);
-  }, [markDone]);
+  }, []);
 
   useEffect(() => {
     if (!tasks || !completions) return;

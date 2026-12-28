@@ -1,6 +1,6 @@
 import { toast } from "sonner";
+import { RANK_UP } from "@/components/app/Celebration";
 import { useToggleCompletion } from "@/lib/data";
-import { RANKS } from "@/lib/habits";
 import { requestProof } from "@/lib/proof";
 import { readDB } from "@/lib/store";
 
@@ -25,7 +25,9 @@ export function useCheckIn() {
               description: `${r.goal}-day goal complete. A habit slot is open.`,
             });
           } else if (r.rankAfter > r.rankBefore) {
-            toast(`Rank up: ${RANKS[r.rankAfter]?.name}`, { description: r.title });
+            window.dispatchEvent(
+              new CustomEvent(RANK_UP, { detail: { rank: r.rankAfter, title: r.title } }),
+            );
           } else if (done && task?.kind === "task") {
             toast("Task done", { id: "task-done", duration: 1800 });
           }

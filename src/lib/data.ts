@@ -9,9 +9,16 @@ export type { Completion, Task, TimeLog, VoiceNote } from "./store";
 // All on-device data shares the "db" prefix so one invalidation refreshes every view.
 export const DB_KEY = ["db"] as const;
 
+/** Dragged order first to last; items never dragged go on top, newest first. */
+const byPosition = (a: Task, b: Task) =>
+  (a.position ?? -1) - (b.position ?? -1) || b.created_at.localeCompare(a.created_at);
+
 export const tasksQuery = queryOptions({
   queryKey: [...DB_KEY, "tasks"],
-  queryFn: () => readDB().tasks.filter((t) => !t.archived),
+  queryFn: () =>
+    readDB()
+      .tasks.filter((t) => !t.archived)
+      .sort(byPosition),
   staleTime: Infinity,
 });
 
@@ -219,5 +226,20 @@ export function useDeleteVoiceNote() {
 export function useUpdateProfile() {
   return useLocalMutation((patch: Partial<ReturnType<typeof readDB>["profile"]>) =>
     updateDB((db) => ({ ...db, profile: { ...db.profile, ...patch } })),
+  );
+}
+
+/** Saves a new order for some items (one list on screen); everything else keeps its place. */
+export function useReorderTasks() {
+  return useLocalMutation((ids: string[]) =>
+    updateDB((db) => {
+      const all = [...db.tasks].sort(byPosition);
+      const moved = new Set(ids);
+      const queue = ids.map((id) => all.find((t) => t.id === id)!);
+      let next = 0;
+      const order = all.map((t) => (moved.has(t.id) ? queue[next++]! : t));
+      const at = new Map(order.map((t, i) => [t.id, i]));
+      return { ...db, tasks: db.tasks.map((t) => ({ ...t, position: at.get(t.id)! })) };
+    }),
   );
 }

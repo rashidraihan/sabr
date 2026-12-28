@@ -140,6 +140,14 @@ function HabitsPage() {
                     <p className="truncate text-sm font-medium">{t.title}</p>
                     <p className="text-xs text-muted-foreground">
                       {t.goal_days} days ·{" "}
+                      {new Date(
+                        [...(daysByTask.get(t.id) ?? [])].sort()[0] ?? t.created_at,
+                      ).toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}{" "}
+                      –{" "}
                       {new Date(t.finished_at ?? "").toLocaleDateString(undefined, {
                         month: "short",
                         day: "numeric",

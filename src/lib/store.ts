@@ -26,6 +26,8 @@ export type Task = {
   daily_fired_on: string | null;
   /** Habits: days taken off without penalty (at most one per week). */
   rest_days?: string[];
+  /** Place in the list after dragging; new items have none and show first. */
+  position?: number;
   /** Habits: pinned phone notification every hour until checked in. */
   sticky?: boolean;
   /** Habits only: how many check-in days reach the goal. */

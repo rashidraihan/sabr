@@ -5,13 +5,7 @@ import { DateTimePick, TimePick } from "@/components/app/Pickers";
 import { Button } from "@/components/ui/button";
 import { StickyToggle } from "@/components/app/StickyToggle";
 import { useUpdateTask, type Task } from "@/lib/data";
-import {
-  enableNotifications,
-  getPermission,
-  inFrame,
-  notificationsSupported,
-  showNotification,
-} from "@/lib/notify";
+import { enableNotifications, getPermission, inFrame, notificationsSupported } from "@/lib/notify";
 import { tomorrowMorning } from "@/lib/reminders";
 import { uses24Hour } from "@/lib/time-format";
 import { cn } from "@/lib/utils";
@@ -132,14 +126,6 @@ export function ReminderCard({ task }: { task: Task }) {
             </Button>
           )}
         </div>
-      )}
-      {perm === "granted" && (
-        <button
-          className="mt-3 text-xs text-muted-foreground underline"
-          onClick={() => void showNotification(task.title, "This is how your reminders look.")}
-        >
-          Send a test alert
-        </button>
       )}
     </section>
   );

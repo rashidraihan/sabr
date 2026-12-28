@@ -456,3 +456,129 @@ html [data-sonner-toast][data-styled="true"] [data-button] {
   --orbit-month: oklch(0.72 0.13 255);
   --orbit-year: oklch(0.74 0.13 320);
 }
+
+/* Swipe, drag and celebration motion */
+.swipe-under {
+  visibility: hidden;
+}
+.swipe-under[data-side] {
+  visibility: visible;
+}
+.swipe-under[data-side="right"] {
+  background: #1d7a4c;
+}
+.swipe-under[data-side="left"] {
+  background: #c23325;
+}
+.swipe-under[data-side="right"] .swipe-left,
+.swipe-under[data-side="left"] .swipe-right {
+  visibility: hidden;
+}
+.swipe-under span {
+  transition: transform 0.15s cubic-bezier(0.3, 2, 0.5, 1);
+}
+.swipe-under[data-armed="true"] span {
+  transform: scale(1.5) rotate(-8deg);
+}
+.row-lift {
+  z-index: 20;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.3);
+}
+.check-draw {
+  stroke-dasharray: 1;
+  animation: check-draw 0.35s ease-out;
+}
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.celebrate {
+  animation: pop-in 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.rank-flip {
+  animation: rank-flip 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes rank-flip {
+  from {
+    transform: rotateY(540deg) scale(0.2);
+  }
+}
+.fire {
+  position: relative;
+  width: 90px;
+  height: 100px;
+}
+.fire i {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 70px;
+  height: 70px;
+  margin-left: -35px;
+  border-radius: 50% 0 50% 50%;
+  background: #e8481f;
+  transform-origin: 50% 80%;
+  animation: flicker 0.55s ease-in-out infinite alternate;
+}
+.fire i:nth-child(2) {
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  background: #ff9a1f;
+  animation-duration: 0.4s;
+}
+.fire i:nth-child(3) {
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  background: #ffe16b;
+  animation-duration: 0.3s;
+}
+@keyframes flicker {
+  from {
+    transform: rotate(-49deg) scale(1);
+  }
+  to {
+    transform: rotate(-41deg) scale(1.14, 1.2);
+  }
+}
+.fire i {
+  transform: rotate(-45deg);
+}
+.confetti {
+  position: absolute;
+  top: -20px;
+  width: 8px;
+  height: 14px;
+  background: #e0a82e;
+  animation: fall 1.8s calc(var(--i) * 30ms) ease-in both;
+}
+.confetti:nth-of-type(3n) {
+  background: #c23325;
+}
+.confetti:nth-of-type(3n + 1) {
+  background: #2fae73;
+}
+@keyframes fall {
+  to {
+    transform: translateY(105vh) rotate(720deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrate,
+  .rank-flip,
+  .fire i,
+  .check-draw {
+    animation: none;
+  }
+  .confetti {
+    display: none;
+  }
+}

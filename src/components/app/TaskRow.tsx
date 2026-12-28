@@ -30,7 +30,7 @@ export function TaskRow({
     : "";
   const reminder = done ? null : nextReminder(task, new Date());
   return (
-    <li
+    <div
       className={cn(
         "group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/50",
         late > 0 && "bg-destructive/[0.07] shadow-[inset_3px_0_0_var(--destructive)]",
@@ -63,7 +63,7 @@ export function TaskRow({
             strokeLinejoin="round"
             aria-hidden="true"
           >
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
+            <path className="check-draw" pathLength={1} d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         )}
       </button>
@@ -139,6 +139,6 @@ export function TaskRow({
         </div>
         <ChevronRight className="size-4 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5" />
       </Link>
-    </li>
+    </div>
   );
 }
