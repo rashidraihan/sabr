@@ -1,6 +1,7 @@
 // Android app shell: reminders go through the global Capacitor LocalNotifications plugin.
 // No npm package is imported; the shell injects window.Capacitor.
-import { reminderTime, stickyTimes } from "./reminders";
+import { reminderTime } from "./reminders";
+import { stickyItems } from "./sticky";
 import { toDayKey } from "./stats";
 import type { Completion, Task } from "./store";
 
@@ -91,34 +92,30 @@ export function upcomingReminders(tasks: Task[], completions: Completion[], now:
   return out;
 }
 
-type StickyItem = { id: number; title: string; quiet: boolean; times: number[] };
+type StickyPlugin = {
+  set(o: { items: ReturnType<typeof stickyItems> }): Promise<unknown>;
+  takeDone(): Promise<{ taskId?: string }>;
+};
 
-/** Habits with a sticky reminder. `quiet` (done or resting today) clears a showing notification. */
-export function stickyItems(tasks: Task[], completions: Completion[], now: Date): StickyItem[] {
-  const today = toDayKey(now);
-  return tasks
-    .filter((t) => t.kind === "habit" && t.sticky && !t.finished_at && !t.archived)
-    .map((t) => {
-      const skip = new Set(t.rest_days ?? []);
-      for (const c of completions) if (c.task_id === t.id) skip.add(c.completed_on);
-      return {
-        id: reminderId(`${t.id}:sticky`),
-        title: t.title,
-        quiet: skip.has(today),
-        times: stickyTimes(now, skip),
-      };
-    });
+const stickyPlugin = () =>
+  (window as unknown as { Capacitor?: { Plugins?: { Sticky?: StickyPlugin } } }).Capacitor?.Plugins
+    ?.Sticky;
+
+/** The task whose "Done" / "Check in" notification button was just tapped, if any. */
+export async function takeStickyDone(): Promise<string | undefined> {
+  try {
+    return (await stickyPlugin()?.takeDone())?.taskId;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Hands the sticky list to the app's own Android plugin (android-plugin/StickyPlugin.java). */
 async function syncSticky(tasks: Task[], completions: Completion[]) {
-  const cap = (
-    window as unknown as {
-      Capacitor?: { Plugins?: { Sticky?: { set(o: { items: StickyItem[] }): Promise<unknown> } } };
-    }
-  ).Capacitor;
   try {
-    await cap?.Plugins?.Sticky?.set({ items: stickyItems(tasks, completions, new Date()) });
+    await stickyPlugin()?.set({
+      items: stickyItems(tasks, completions, new Date(), reminderId),
+    });
   } catch {
     /* older app build without the plugin */
   }

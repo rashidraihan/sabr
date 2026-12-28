@@ -1,7 +1,35 @@
 import { describe, expect, it } from "vitest";
 import { habitStrength, restInWeek } from "./habits";
 import { stickyTimes } from "./reminders";
+import { activeSticky, stickyItems } from "./sticky";
+import type { Task } from "./store";
 import { currentStreak, longestStreak } from "./stats";
+
+describe("sticky items", () => {
+  const task = (over: object) =>
+    ({
+      id: "a",
+      title: "T",
+      kind: "task",
+      sticky: true,
+      archived: false,
+      due_date: "2026-12-03",
+      goal_days: 21,
+      finished_at: null,
+      created_at: "2026-12-01T06:00:00",
+      ...over,
+    }) as Task;
+
+  it("starts a task on its due date and drops it once done", () => {
+    const now = new Date(2026, 11, 1, 12);
+    const [item] = stickyItems([task({})], [], now, () => 1);
+    expect(item!.quiet).toBe(true);
+    expect(new Date(item!.times[0]!).getDate()).toBe(3);
+    expect(item!.texts["2026-12-04"]).toBe("Overdue by 1 day");
+    const done = [{ id: "c", task_id: "a", completed_on: "2026-12-01", created_at: "" }];
+    expect(activeSticky([task({})], done)).toHaveLength(0);
+  });
+});
 
 describe("batch 2", () => {
   const done = new Set(["2026-12-01", "2026-12-02"]);

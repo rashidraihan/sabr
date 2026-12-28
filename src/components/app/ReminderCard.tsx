@@ -1,10 +1,9 @@
 import { Bell, BellOff, BellRing, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { DateTimePick, formatTime as clock, TimePick } from "@/components/app/Pickers";
+import { DateTimePick, TimePick } from "@/components/app/Pickers";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { isNativeApp } from "@/lib/native-notify";
+import { StickyToggle } from "@/components/app/StickyToggle";
 import { useUpdateTask, type Task } from "@/lib/data";
 import {
   enableNotifications,
@@ -76,23 +75,7 @@ export function ReminderCard({ task }: { task: Task }) {
         </div>
       </div>
 
-      {isNativeApp() && !task.finished_at && (
-        <label className="mt-3 flex items-center justify-between gap-3 rounded-xl border p-3">
-          <span>
-            <span className="block text-sm">Sticky reminder</span>
-            <span className="block text-xs text-muted-foreground">
-              Every hour, {clock("08:00")} to {clock("22:00")}, until you check in.
-            </span>
-          </span>
-          <Switch
-            checked={!!task.sticky}
-            onCheckedChange={(sticky) => {
-              update.mutate({ id: task.id, patch: { sticky } });
-              if (sticky && perm !== "granted") void enable();
-            }}
-          />
-        </label>
-      )}
+      {!task.finished_at && <StickyToggle task={task} />}
 
       <div className="mt-3">
         <DateTimePick value={task.reminder_at} onChange={saveAt} />

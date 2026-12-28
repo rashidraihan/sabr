@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { FocusTimer } from "@/components/app/FocusTimer";
 import { HabitCard } from "@/components/app/HabitCard";
 import { ReminderCard } from "@/components/app/ReminderCard";
+import { StickyToggle } from "@/components/app/StickyToggle";
 import { WhenPick } from "@/components/app/WhenPick";
 import { VoiceNotes } from "@/components/app/VoiceNotes";
 import {
@@ -286,6 +287,7 @@ function TaskDetail() {
       <FocusTimer taskId={task.id} taskTitle={task.title} />
       <VoiceNotes taskId={task.id} onAddToNotes={addToNotes} />
       {isHabit && <ReminderCard task={task} />}
+      {!isHabit && checkIns === 0 && <StickyToggle task={task} />}
 
       {taskLogs.length > 0 && (
         <section className="rounded-2xl border bg-card p-4">

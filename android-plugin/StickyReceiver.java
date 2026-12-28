@@ -10,7 +10,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -20,9 +23,15 @@ import org.json.JSONObject;
 public class StickyReceiver extends BroadcastReceiver {
     private static final String PREFS = "sabr_sticky";
     private static final String TAG = "sticky";
+    private static final String LATER = "com.rashidraihan.sabr.STICKY_LATER";
 
     @Override
     public void onReceive(Context c, Intent intent) {
+        // "Later": hide until the next hour.
+        if (LATER.equals(intent.getAction())) {
+            c.getSystemService(NotificationManager.class).cancel(TAG, intent.getIntExtra("id", 0));
+            return;
+        }
         SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();
         long last = p.getLong("last", now);
@@ -35,7 +44,7 @@ public class StickyReceiver extends BroadcastReceiver {
                     long t = times.getLong(j);
                     // Skip stale hours (for example after the phone was off overnight).
                     if (t > last && t <= now && now - t < 3600000L) {
-                        show(c, item.getInt("id"), item.getString("title"));
+                        show(c, item);
                         break;
                     }
                 }
@@ -90,7 +99,10 @@ public class StickyReceiver extends BroadcastReceiver {
         if (soonest != Long.MAX_VALUE) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, soonest, pi);
     }
 
-    private static void show(Context c, int id, String title) {
+    private static void show(Context c, JSONObject item) throws JSONException {
+        int id = item.getInt("id");
+        String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        String text = item.getJSONObject("texts").optString(day, "Not done yet.");
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (Build.VERSION.SDK_INT >= 26) {
             nm.createNotificationChannel(new NotificationChannel(
@@ -98,11 +110,22 @@ public class StickyReceiver extends BroadcastReceiver {
         }
         PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        // The action string keeps each habit's PendingIntent separate from the others.
+        PendingIntent done = PendingIntent.getActivity(c, id,
+                new Intent(c, MainActivity.class)
+                        .setAction("sticky.DONE:" + id)
+                        .putExtra("sticky_done", item.getString("taskId")),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent later = PendingIntent.getBroadcast(c, id,
+                new Intent(c, StickyReceiver.class).setAction(LATER).putExtra("id", id),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         nm.notify(TAG, id, new NotificationCompat.Builder(c, TAG)
                 .setSmallIcon(R.drawable.ic_stat_sabr)
                 .setColor(0xFF1D9E75)
-                .setContentTitle(title)
-                .setContentText("Not checked in yet today. Tap to open.")
+                .setContentTitle(item.getString("title"))
+                .setContentText(text)
+                .addAction(0, item.getString("action"), done)
+                .addAction(0, "Later", later)
                 .setContentIntent(open)
                 .setOngoing(true)
                 .build());

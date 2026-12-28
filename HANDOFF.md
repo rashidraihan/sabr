@@ -45,7 +45,8 @@ fingerprint. The app updates itself from GitHub releases (Profile > Updates, or 
    Confirm on the phone before moving on.
 2. Nav bar: sliding highlight (exists in mockup) plus per-icon animations. Today (check draws) and
    Habits (swords clash) are fixed; suggested C for Calendar and Profile, D for Streaks. Not built.
-3. Richer notification look; sticky for tasks (habits already have it).
+3. Built, confirm on the phone: notification progress/due text with Done/Check in and Later buttons,
+   sticky for tasks too (max 3 in total).
 4. Automatic weekly backup, evening reminder, long-press "Add task".
 5. Widgets (read-only first). Last.
 

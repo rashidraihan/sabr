@@ -80,14 +80,20 @@ export const STICKY_FROM = 8;
 export const STICKY_TO = 22;
 
 /** Hourly moments (08:00–22:00) still ahead, leaving out the days in `skip`. */
-export function stickyTimes(now: Date, skip: ReadonlySet<DayKey>, days = 30): number[] {
+export function stickyTimes(
+  now: Date,
+  skip: ReadonlySet<DayKey>,
+  days = 30,
+  from?: DayKey | null,
+): number[] {
   const out: number[] = [];
   for (let d = 0; d < days; d++)
     for (let h = STICKY_FROM; h <= STICKY_TO; h++) {
       const at = new Date(now);
       at.setDate(at.getDate() + d);
       at.setHours(h, 0, 0, 0);
-      if (at > now && !skip.has(toDayKey(at))) out.push(at.getTime());
+      if (at > now && !skip.has(toDayKey(at)) && (!from || toDayKey(at) >= from))
+        out.push(at.getTime());
     }
   return out;
 }

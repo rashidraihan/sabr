@@ -1,8 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { completionsQuery, tasksQuery, useUpdateTask, type Task } from "@/lib/data";
-import { isNativeApp, syncNativeReminders } from "@/lib/native-notify";
+import {
+  completionsQuery,
+  tasksQuery,
+  useToggleCompletion,
+  useUpdateTask,
+  type Task,
+} from "@/lib/data";
+import { isNativeApp, syncNativeReminders, takeStickyDone } from "@/lib/native-notify";
 import { whenAppReady } from "@/lib/app-ready";
 import { showNotification } from "@/lib/notify";
 import { dailyDue, dueOffsets, formatBefore, missedDays, reminderTime } from "@/lib/reminders";
@@ -23,6 +29,21 @@ export function ReminderWatcher() {
   const { data: completions } = useQuery(completionsQuery);
   const update = useUpdateTask();
   const fired = useRef(new Set<string>());
+  const toggle = useToggleCompletion();
+  const markDone = toggle.mutate;
+
+  // "Check in" / "Done" tapped on a sticky notification: mark it for today.
+  useEffect(() => {
+    const take = () =>
+      void takeStickyDone().then((taskId) => {
+        if (!taskId) return;
+        markDone({ taskId, day: toDayKey(new Date()), done: true });
+        whenAppReady(() => toast("Marked done"));
+      });
+    take();
+    document.addEventListener("visibilitychange", take);
+    return () => document.removeEventListener("visibilitychange", take);
+  }, [markDone]);
 
   useEffect(() => {
     if (!tasks || !completions) return;
