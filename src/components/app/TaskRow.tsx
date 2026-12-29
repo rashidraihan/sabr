@@ -36,23 +36,18 @@ export function TaskRow({
         late > 0 && "bg-destructive/[0.07] shadow-[inset_3px_0_0_var(--destructive)]",
       )}
     >
+      {/* Done is a swipe; this hidden control keeps it usable with a screen reader. */}
       <button
         type="button"
         role="checkbox"
         aria-checked={done}
         disabled={locked}
-        title={locked ? "You can check this off on the day" : undefined}
         aria-label={done ? `Mark "${task.title}" not done` : `Mark "${task.title}" done`}
         onClick={() => onToggle(!done)}
-        className={cn(
-          "grid size-[22px] shrink-0 place-items-center border-2 transition-all disabled:cursor-not-allowed disabled:opacity-40",
-          task.kind === "habit" ? "rounded-md" : "rounded-full",
-          done
-            ? "border-primary bg-primary text-primary-foreground"
-            : "border-muted-foreground/40 hover:border-primary",
-        )}
-      >
-        {done && (
+        className="sr-only"
+      />
+      {done && (
+        <span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
           <svg
             viewBox="0 0 24 24"
             className="size-3.5"
@@ -65,8 +60,8 @@ export function TaskRow({
           >
             <path className="check-draw" pathLength={1} d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
-        )}
-      </button>
+        </span>
+      )}
       <Link
         to="/tasks/$taskId"
         params={{ taskId: task.id }}

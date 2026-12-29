@@ -30,6 +30,15 @@ import {
 import { completionRate, isOnDay } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
+const SWIPED = "sabr:swiped";
+const hasSwiped = () => {
+  try {
+    return localStorage.getItem(SWIPED) === "1";
+  } catch {
+    return false;
+  }
+};
+
 export function useDayItems(day: string, today: string) {
   const { data: tasks } = useSuspenseQuery(tasksQuery);
   const { data: completions } = useSuspenseQuery(completionsQuery);
@@ -41,7 +50,11 @@ export function useDayItems(day: string, today: string) {
     }
     return m;
   }, [completions]);
-  const items = tasks.filter((t) => isOnDay(t, byTask.get(t.id) ?? new Set(), day, today));
+  // Deleted items leave the list and the counts at once, while Undo is still offered.
+  const hidden = usePendingDeletes();
+  const items = tasks.filter(
+    (t) => !hidden.has(t.id) && isOnDay(t, byTask.get(t.id) ?? new Set(), day, today),
+  );
   const isDone = (t: Task) => byTask.get(t.id)?.has(day) ?? false;
   const done = items.filter(isDone).length;
   return {
@@ -63,7 +76,15 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
   const locked = day > today;
   const remove = useDeleteTask();
   const reorder = useReorderTasks();
-  const hidden = usePendingDeletes();
+  const [learned, setLearned] = useState(hasSwiped);
+  const learn = () => {
+    setLearned(true);
+    try {
+      localStorage.setItem(SWIPED, "1");
+    } catch {
+      /* the hint just shows again */
+    }
+  };
   const [confirm, setConfirm] = useState<Task | null>(null);
 
   const drop = (t: Task) => {
@@ -78,9 +99,7 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
     return m;
   }, [logs, day]);
 
-  const visible = items.filter(
-    (t) => !hidden.has(t.id) && (filter === "all" || t.category === filter),
-  );
+  const visible = items.filter((t) => filter === "all" || t.category === filter);
   const habits = visible.filter((t) => t.kind === "habit");
   const openTasks = visible.filter((t) => t.kind === "task" && !isDone(t));
   const doneTasks = visible.filter((t) => t.kind === "task" && isDone(t));
@@ -91,8 +110,16 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
       id={t.id}
       done={isDone(t)}
       canToggle={!locked}
-      onToggle={() => checkIn(t.id, day, !isDone(t))}
-      onDelete={() => (t.kind === "habit" ? setConfirm(t) : drop(t))}
+      onToggle={() => {
+        learn();
+        checkIn(t.id, day, !isDone(t));
+      }}
+      slideAway={t.kind === "task"}
+      onDelete={() => {
+        learn();
+        if (t.kind === "habit") setConfirm(t);
+        else drop(t);
+      }}
       onReorder={(ids) => reorder.mutate(ids)}
     >
       <TaskRow
@@ -158,13 +185,26 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
               Planned items — you can check them off on the day.
             </p>
           )}
+          {!learned && visible.length > 0 && (
+            <p className="px-1 text-xs font-medium text-muted-foreground">
+              Swipe right: done. Swipe left: delete. Hold: move.
+            </p>
+          )}
           {openTasks.length > 0 && (
-            <List title={day > today ? "Planned tasks" : "Tasks"} count={String(openTasks.length)}>
+            <List
+              title={day > today ? "Planned tasks" : "Tasks"}
+              count={String(openTasks.length)}
+              nudge={!learned}
+            >
               {openTasks.map(row)}
             </List>
           )}
           {habits.length > 0 && (
-            <List title="Habits" count={`${habits.filter(isDone).length}/${habits.length}`}>
+            <List
+              title="Habits"
+              count={`${habits.filter(isDone).length}/${habits.length}`}
+              nudge={!learned && openTasks.length === 0}
+            >
               {habits.map(row)}
             </List>
           )}
@@ -209,13 +249,25 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
   );
 }
 
-function List({ title, count, children }: { title: string; count: string; children: ReactNode }) {
+function List({
+  title,
+  count,
+  nudge,
+  children,
+}: {
+  title: string;
+  count: string;
+  nudge: boolean;
+  children: ReactNode;
+}) {
   return (
     <section>
       <h2 className="mb-2 flex items-center justify-between px-1 text-sm font-medium text-muted-foreground">
         {title} <span className="font-mono text-xs tabular">{count}</span>
       </h2>
-      <ul className="divide-y overflow-hidden rounded-2xl border bg-card">{children}</ul>
+      <ul className={cn("divide-y overflow-hidden rounded-2xl border bg-card", nudge && "nudge")}>
+        {children}
+      </ul>
     </section>
   );
 }

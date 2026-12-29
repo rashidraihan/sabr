@@ -351,27 +351,17 @@ html[data-theme-changing="true"] *::after {
   }
 }
 .opening-screen[data-ready="true"] .opening-art {
-  animation:
-    opening-arrive 0.9s ease-out both,
-    opening-drift 5s ease-out both;
-}
-@keyframes opening-drift {
-  from {
-    scale: 1.025;
-  }
-  to {
-    scale: 1;
-  }
+  animation: opening-arrive 0.3s ease-out both;
 }
 .opening-art,
 .opening-caption {
   opacity: 0;
 }
 .opening-screen[data-ready="true"] .opening-caption {
-  animation: opening-arrive 0.7s 0.15s ease-out both;
+  animation: opening-arrive 0.3s ease-out both;
 }
 .opening-out {
-  animation: opening-leave 0.5s ease-in-out both;
+  animation: opening-leave 0.25s ease-out both;
 }
 @keyframes opening-arrive {
   from {
@@ -510,48 +500,6 @@ html [data-sonner-toast][data-styled="true"] [data-button] {
     transform: rotateY(540deg) scale(0.2);
   }
 }
-.fire {
-  position: relative;
-  width: 90px;
-  height: 100px;
-}
-.fire i {
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  width: 70px;
-  height: 70px;
-  margin-left: -35px;
-  border-radius: 50% 0 50% 50%;
-  background: #e8481f;
-  transform-origin: 50% 80%;
-  animation: flicker 0.55s ease-in-out infinite alternate;
-}
-.fire i:nth-child(2) {
-  width: 48px;
-  height: 48px;
-  margin-left: -24px;
-  background: #ff9a1f;
-  animation-duration: 0.4s;
-}
-.fire i:nth-child(3) {
-  width: 26px;
-  height: 26px;
-  margin-left: -13px;
-  background: #ffe16b;
-  animation-duration: 0.3s;
-}
-@keyframes flicker {
-  from {
-    transform: rotate(-49deg) scale(1);
-  }
-  to {
-    transform: rotate(-41deg) scale(1.14, 1.2);
-  }
-}
-.fire i {
-  transform: rotate(-45deg);
-}
 .confetti {
   position: absolute;
   top: -20px;
@@ -574,11 +522,39 @@ html [data-sonner-toast][data-styled="true"] [data-button] {
 @media (prefers-reduced-motion: reduce) {
   .celebrate,
   .rank-flip,
-  .fire i,
   .check-draw {
     animation: none;
   }
   .confetti {
     display: none;
+  }
+}
+
+/* First-time hint: the top row peeks both ways until the first swipe. */
+.nudge > li:first-child .swipe-under {
+  visibility: visible;
+  background: linear-gradient(90deg, #1d7a4c 50%, #c23325 50%);
+}
+.nudge > li:first-child > div:last-child {
+  animation: nudge 1.8s 1.6s ease-in-out 2;
+}
+@keyframes nudge {
+  20% {
+    transform: translateX(56px);
+  }
+  40%,
+  100% {
+    transform: none;
+  }
+  65% {
+    transform: translateX(-56px);
+  }
+  85% {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nudge > li:first-child > div:last-child {
+    animation: none;
   }
 }

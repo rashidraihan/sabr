@@ -2,6 +2,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDayItems } from "@/components/app/DayAgenda";
+import { Fire } from "@/components/app/Fire";
 import { RankBadge } from "@/components/app/RankBadge";
 import { useToday } from "@/hooks/use-today";
 import { completionsQuery, tasksQuery } from "@/lib/data";
@@ -19,19 +20,13 @@ export function Celebration() {
   const { data: completions } = useSuspenseQuery(completionsQuery);
   const { done, total } = useDayItems(today, today);
   const [moments, setMoments] = useState<Moment[]>([]);
-  const before = useRef({ today, done });
+  const before = useRef({ today, done, total });
 
   useEffect(() => {
     const was = before.current;
-    before.current = { today, done };
-    // Only when the last item gets checked, not on opening or deleting.
-    if (was.today !== today || done <= was.done || done !== total) return;
-    try {
-      if (localStorage.getItem("sabr:all-done") === today) return;
-      localStorage.setItem("sabr:all-done", today);
-    } catch {
-      /* still celebrate */
-    }
+    before.current = { today, done, total };
+    // Every time a check-in completes the day (not on opening, adding or deleting).
+    if (was.today !== today || was.total !== total || done <= was.done || done !== total) return;
     const days = new Set(completions.map((c) => c.completed_on));
     const streak = currentStreak(days, today, restDays(tasks));
     setMoments((m) => [...m, { streak }]);
@@ -67,11 +62,7 @@ export function Celebration() {
       ))}
       {"streak" in moment ? (
         <>
-          <span className="fire" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+          <Fire />
           <span className="text-8xl font-bold leading-none">{moment.streak}</span>
           <span className="text-2xl font-semibold">day streak</span>
           <span className="text-sm opacity-70">Everything done today. Tap to close.</span>

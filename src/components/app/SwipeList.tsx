@@ -13,6 +13,7 @@ export function SwipeRow({
   canToggle,
   onToggle,
   onDelete,
+  slideAway,
   onReorder,
   children,
 }: {
@@ -21,6 +22,8 @@ export function SwipeRow({
   canToggle: boolean;
   onToggle: () => void;
   onDelete: () => void;
+  /** Fly off and close the gap before deleting (items deleted without a question). */
+  slideAway: boolean;
   onReorder: (ids: string[]) => void;
   children: ReactNode;
 }) {
@@ -113,10 +116,21 @@ export function SwipeRow({
       if (e.type === "pointerup") onReorder(ids);
     }
     if (mode === "swipe") {
+      const act = s.armed && e.type === "pointerup";
       front.current!.style.transition = "";
+      if (act && s.dx < 0 && slideAway) {
+        front.current!.style.transform = "translateX(-100%)";
+        const gone = li.current!.animate(
+          [{ height: `${li.current!.offsetHeight}px` }, { height: "0px" }],
+          { duration: 160, delay: 60, fill: "forwards", easing: "ease-out" },
+        );
+        li.current!.style.overflow = "hidden";
+        gone.onfinish = onDelete;
+        return;
+      }
       front.current!.style.transform = "";
       delete under.current!.dataset["side"];
-      if (s.armed && e.type === "pointerup") {
+      if (act) {
         if (s.dx > 0) onToggle();
         else onDelete();
       }

@@ -5,8 +5,8 @@ import { profileQuery } from "@/lib/data";
 import { setAppReady } from "@/lib/app-ready";
 import { nameSizeClass, nextArt } from "@/lib/opening";
 
-const SHOW_MS = 3200;
-const FADE_MS = 500;
+const SHOW_MS = 900;
+const FADE_MS = 250;
 // The originals are portrait: wide screens show the full composition, not a huge crop.
 const ART_SIZES = "(min-aspect-ratio: 4/5) min(56.22vh, 940px), max(100vw, 56.22vh)";
 
