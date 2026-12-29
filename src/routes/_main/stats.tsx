@@ -1,5 +1,6 @@
+import { START_TOUR } from "@/components/app/Tour";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -157,8 +158,6 @@ function StatsPage() {
   }
 
   const initials = (name || "D").trim().slice(0, 1).toUpperCase();
-
-  const navigate = useNavigate();
 
   return (
     <div className="space-y-4">
@@ -371,7 +370,7 @@ function StatsPage() {
       </section>
 
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4">
-        <h2 className="text-sm font-medium">Swipe gestures</h2>
+        <h2 className="text-sm font-medium">How Sabr works</h2>
         <button
           type="button"
           className="rounded-full border px-4 py-2 text-xs font-medium"
@@ -381,10 +380,10 @@ function StatsPage() {
             } catch {
               /* the hint is already showing then */
             }
-            void navigate({ to: "/today" });
+            window.dispatchEvent(new Event(START_TOUR));
           }}
         >
-          Show swipe hint
+          Take the tour
         </button>
       </section>
     </div>

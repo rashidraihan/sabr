@@ -9,6 +9,7 @@ import { ReminderWatcher } from "@/components/app/ReminderWatcher";
 import { Splash } from "@/components/app/Splash";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { TimeLeft } from "@/components/app/TimeLeft";
+import { Tour } from "@/components/app/Tour";
 import { UpdateWatcher } from "@/components/app/UpdateWatcher";
 import { DB_KEY, profileQuery } from "@/lib/data";
 import { subscribeDB } from "@/lib/store";
@@ -126,6 +127,7 @@ function AppLayout() {
       </nav>
       <ReminderWatcher />
       <Celebration />
+      <Tour />
     </div>
   );
 }
