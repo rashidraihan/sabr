@@ -1,8 +1,9 @@
-// The two big moments: everything done today (with fire), and a new rank.
+// The two big moments: everything done today (over a picture), and a new rank.
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { toast } from "sonner";
 import { useDayItems } from "@/components/app/DayAgenda";
-import { Fire } from "@/components/app/Fire";
+import { CelebrationArt } from "@/components/app/CelebrationArt";
 import { RankBadge } from "@/components/app/RankBadge";
 import { useToday } from "@/hooks/use-today";
 import { completionsQuery, tasksQuery } from "@/lib/data";
@@ -43,6 +44,13 @@ export function Celebration() {
   }, []);
 
   const moment = moments[0];
+  const showing = !!moment;
+
+  // No pop-up should sit on top of the big moment.
+  useEffect(() => {
+    if (showing) toast.dismiss();
+  }, [showing]);
+
   if (!moment) return null;
 
   return (
@@ -50,23 +58,18 @@ export function Celebration() {
       type="button"
       autoFocus
       onClick={() => setMoments((m) => m.slice(1))}
-      className="celebrate fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3 overflow-hidden bg-black/90 p-6 text-center text-white"
+      className="celebrate fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3 overflow-hidden bg-black p-6 text-center text-white"
     >
-      {Array.from({ length: 40 }, (_, i) => (
+      {Array.from({ length: 22 }, (_, i) => (
         <i
           key={i}
           aria-hidden="true"
-          className="confetti"
+          className="confetti z-10"
           style={{ "--i": i, left: `${(i * 37) % 100}%` } as CSSProperties}
         />
       ))}
       {"streak" in moment ? (
-        <>
-          <Fire />
-          <span className="text-8xl font-bold leading-none">{moment.streak}</span>
-          <span className="text-2xl font-semibold">day streak</span>
-          <span className="text-sm opacity-70">Everything done today. Tap to close.</span>
-        </>
+        <CelebrationArt streak={moment.streak} />
       ) : (
         <>
           <RankBadge index={moment.rank} className="rank-flip size-32" />

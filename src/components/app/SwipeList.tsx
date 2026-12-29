@@ -49,6 +49,8 @@ export function SwipeRow({
   const down = (e: PointerEvent) => {
     if (e.button !== 0) return;
     const s = g.current;
+    // Stop the first-time peek as soon as a finger lands on the row.
+    li.current!.dataset["touched"] = "";
     Object.assign(s, { mode: "wait", x: e.clientX, y: e.clientY, dx: 0, armed: false });
     s.moved = false;
     const pointer = e.pointerId;
@@ -80,7 +82,7 @@ export function SwipeRow({
       const armed = Math.abs(s.dx) > li.current!.offsetWidth * TRIGGER;
       if (armed && !s.armed) buzz(20);
       s.armed = armed;
-      under.current!.dataset["side"] = s.dx > 0 ? "right" : "left";
+      under.current!.dataset["side"] = s.dx < 0 ? "left" : done ? "undo" : "right";
       under.current!.dataset["armed"] = String(armed);
     }
     if (s.mode === "drag") {

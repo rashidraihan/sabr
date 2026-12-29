@@ -460,8 +460,12 @@ html [data-sonner-toast][data-styled="true"] [data-button] {
 .swipe-under[data-side="left"] {
   background: #c23325;
 }
+.swipe-under[data-side="undo"] {
+  background: #c96a00;
+}
 .swipe-under[data-side="right"] .swipe-left,
-.swipe-under[data-side="left"] .swipe-right {
+.swipe-under[data-side="left"] .swipe-right,
+.swipe-under[data-side="undo"] .swipe-left {
   visibility: hidden;
 }
 .swipe-under span {
@@ -530,12 +534,12 @@ html [data-sonner-toast][data-styled="true"] [data-button] {
   }
 }
 
-/* First-time hint: the top row peeks both ways until the first swipe. */
-.nudge > li:first-child .swipe-under {
+/* First-time hint: the top row peeks both ways until the first swipe, one colour at a time. */
+.nudge > li:first-child:not([data-touched]) .swipe-under {
   visibility: visible;
-  background: linear-gradient(90deg, #1d7a4c 50%, #c23325 50%);
+  animation: nudge-colour 1.8s 1.6s 2 both;
 }
-.nudge > li:first-child > div:last-child {
+.nudge > li:first-child:not([data-touched]) > div:last-child {
   animation: nudge 1.8s 1.6s ease-in-out 2;
 }
 @keyframes nudge {
@@ -553,8 +557,53 @@ html [data-sonner-toast][data-styled="true"] [data-button] {
     transform: none;
   }
 }
+@keyframes nudge-colour {
+  0%,
+  45% {
+    background: #1d7a4c;
+  }
+  46%,
+  100% {
+    background: #c23325;
+  }
+}
+
+/* Celebration screen */
+@font-face {
+  font-family: "Lilita One";
+  src: url("./assets/lilita-one-latin-400-normal.woff2") format("woff2");
+  font-display: block;
+}
+.font-party {
+  font-family: "Lilita One", system-ui, sans-serif;
+}
+.art-in {
+  animation: art-in 0.5s ease-out both;
+}
+.streak-pop {
+  animation: pop-in 0.45s 0.15s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+.text-up {
+  animation: text-up 0.35s 0.3s ease-out both;
+}
+@keyframes art-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+@keyframes text-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .art-in,
+  .streak-pop,
+  .text-up,
+  .nudge > li:first-child .swipe-under,
   .nudge > li:first-child > div:last-child {
-    animation: none;
+    animation: none !important;
   }
 }
