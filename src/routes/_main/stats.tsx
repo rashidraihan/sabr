@@ -375,11 +375,6 @@ function StatsPage() {
           type="button"
           className="rounded-full border px-4 py-2 text-xs font-medium"
           onClick={() => {
-            try {
-              localStorage.removeItem("sabr:swiped");
-            } catch {
-              /* the hint is already showing then */
-            }
             window.dispatchEvent(new Event(START_TOUR));
           }}
         >

@@ -2,6 +2,7 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Check, Trash2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useState } from "react";
+import { TOUR_DONE } from "@/components/app/Announcements";
 
 export const START_TOUR = "sabr:start-tour";
 const SEEN = "sabr:toured";
@@ -81,6 +82,7 @@ export function Tour() {
       /* shows again next time */
     }
     setStep(null);
+    window.dispatchEvent(new Event(TOUR_DONE));
     void navigate({ to: "/today" });
   };
 

@@ -2,6 +2,7 @@
 // No npm package is imported; the shell injects window.Capacitor.
 import { reminderTime } from "./reminders";
 import { stickyItems } from "./sticky";
+import { streakWarnings } from "./streak-warnings";
 import { toDayKey } from "./stats";
 import type { Completion, Task } from "./store";
 
@@ -137,8 +138,24 @@ export async function syncNativeReminders(tasks: Task[], completions: Completion
   const p = plugin();
   if (!p) return;
   void syncSticky(tasks, completions);
-  const list = upcomingReminders(tasks, completions, new Date());
-  const sig = JSON.stringify(list.map((r) => [r.id, +r.at, r.task.title]));
+  const now = new Date();
+  const list = [
+    ...upcomingReminders(tasks, completions, now).map((r) => ({
+      id: r.id,
+      at: r.at,
+      title: r.task.title,
+      body: r.body,
+      url: `/tasks/${r.task.id}`,
+    })),
+    ...streakWarnings(tasks, completions, now).map((w) => ({
+      id: reminderId(w.key),
+      at: w.at,
+      title: w.title,
+      body: w.body,
+      url: "/today",
+    })),
+  ];
+  const sig = JSON.stringify(list.map((r) => [r.id, +r.at, r.title, r.body]));
   if (sig === last) return;
   try {
     const pending = await p.getPending();
@@ -148,13 +165,13 @@ export async function syncNativeReminders(tasks: Task[], completions: Completion
       await p.schedule({
         notifications: list.map((r) => ({
           id: r.id,
-          title: r.task.title,
+          title: r.title,
           body: r.body,
           schedule: { at: r.at, allowWhileIdle: true },
           // The white Sabr shape for the status bar (added to the Android project at build time).
           smallIcon: "ic_stat_sabr",
           iconColor: "#1D9E75",
-          extra: { url: `/tasks/${r.task.id}` },
+          extra: { url: r.url },
         })),
       });
     last = sig;

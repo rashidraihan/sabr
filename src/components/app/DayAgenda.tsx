@@ -30,15 +30,6 @@ import {
 import { completionRate, isOnDay } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
-const SWIPED = "sabr:swiped";
-const hasSwiped = () => {
-  try {
-    return localStorage.getItem(SWIPED) === "1";
-  } catch {
-    return false;
-  }
-};
-
 export function useDayItems(day: string, today: string) {
   const { data: tasks } = useSuspenseQuery(tasksQuery);
   const { data: completions } = useSuspenseQuery(completionsQuery);
@@ -76,15 +67,6 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
   const locked = day > today;
   const remove = useDeleteTask();
   const reorder = useReorderTasks();
-  const [learned, setLearned] = useState(hasSwiped);
-  const learn = () => {
-    setLearned(true);
-    try {
-      localStorage.setItem(SWIPED, "1");
-    } catch {
-      /* the hint just shows again */
-    }
-  };
   const [confirm, setConfirm] = useState<Task | null>(null);
 
   const drop = (t: Task) => {
@@ -111,12 +93,10 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
       done={isDone(t)}
       canToggle={!locked}
       onToggle={() => {
-        learn();
         checkIn(t.id, day, !isDone(t));
       }}
       slideAway={t.kind === "task"}
       onDelete={() => {
-        learn();
         if (t.kind === "habit") setConfirm(t);
         else drop(t);
       }}
@@ -185,26 +165,13 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
               Planned items — you can check them off on the day.
             </p>
           )}
-          {!learned && visible.length > 0 && (
-            <p className="px-1 text-xs font-medium text-muted-foreground">
-              Swipe right: done. Swipe left: delete. Hold: move.
-            </p>
-          )}
           {openTasks.length > 0 && (
-            <List
-              title={day > today ? "Planned tasks" : "Tasks"}
-              count={String(openTasks.length)}
-              nudge={!learned}
-            >
+            <List title={day > today ? "Planned tasks" : "Tasks"} count={String(openTasks.length)}>
               {openTasks.map(row)}
             </List>
           )}
           {habits.length > 0 && (
-            <List
-              title="Habits"
-              count={`${habits.filter(isDone).length}/${habits.length}`}
-              nudge={!learned && openTasks.length === 0}
-            >
+            <List title="Habits" count={`${habits.filter(isDone).length}/${habits.length}`}>
               {habits.map(row)}
             </List>
           )}
@@ -249,25 +216,13 @@ export function DayAgenda({ day, today }: { day: string; today: string }) {
   );
 }
 
-function List({
-  title,
-  count,
-  nudge,
-  children,
-}: {
-  title: string;
-  count: string;
-  nudge: boolean;
-  children: ReactNode;
-}) {
+function List({ title, count, children }: { title: string; count: string; children: ReactNode }) {
   return (
     <section>
       <h2 className="mb-2 flex items-center justify-between px-1 text-sm font-medium text-muted-foreground">
         {title} <span className="font-mono text-xs tabular">{count}</span>
       </h2>
-      <ul className={cn("divide-y overflow-hidden rounded-2xl border bg-card", nudge && "nudge")}>
-        {children}
-      </ul>
+      <ul className="divide-y overflow-hidden rounded-2xl border bg-card">{children}</ul>
     </section>
   );
 }

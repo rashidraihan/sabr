@@ -40,7 +40,7 @@ fingerprint. The app updates itself from GitHub releases (Profile > Updates, or 
 - Name stays Sabr for now (Dawam was the favourite alternative); app icon unchanged.
 
 ## Still to do (in this order)
-- Built since Batch 2: swipe actions, drag reorder, picture celebration, first-open tour.
+- Built since Batch 2: swipe actions, drag reorder, picture celebration, first-open tour. New Year recap, announcements.json messages, evening streak alerts, angled nav bar.
 1. Batch 2 is built (rest day, gentler scoring, 7/14/21/90 goals, hourly sticky habit reminder
    08:00-22:00 via `android-plugin/Sticky*.java`). The "V1" milestone was postponed by Raihan.
    Confirm on the phone before moving on.

@@ -607,3 +607,160 @@ html [data-sonner-toast][data-styled="true"] [data-button] {
     animation: none !important;
   }
 }
+
+/* Bottom bar: an angled plate in the section's colour, and each icon's own move */
+.nav-plate {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 20%;
+  border-top: 3px solid var(--primary);
+  background: color-mix(in srgb, var(--primary) 13%, transparent);
+  clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+  transition: transform 0.28s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.go .draw {
+  stroke-dasharray: 1;
+  animation: check-draw 0.4s ease-out both;
+}
+.clash-l,
+.clash-r,
+.spark,
+.lock-on,
+.rise {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+.go .clash-l {
+  animation: clash-l 0.5s ease-out;
+}
+.go .clash-r {
+  animation: clash-r 0.5s ease-out;
+}
+.spark {
+  opacity: 0;
+}
+.go .spark {
+  animation: spark 0.35s 0.22s ease-out;
+}
+.go .lock-on {
+  animation: lock-on 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.go .ignite {
+  animation: ignite 0.3s both;
+}
+.go .rise {
+  animation: rise 0.5s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+@keyframes clash-l {
+  0% {
+    transform: translateX(-9px) rotate(-35deg);
+  }
+  55% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes clash-r {
+  0% {
+    transform: translateX(9px) rotate(35deg);
+  }
+  55% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes spark {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+@keyframes lock-on {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(90deg);
+  }
+}
+@keyframes ignite {
+  0% {
+    opacity: 0.15;
+  }
+  60% {
+    fill: #e0a82e;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.4);
+  }
+}
+
+/* New Year */
+.gold-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: gold-burst 0.55s ease-out both;
+}
+@keyframes gold-burst {
+  from {
+    box-shadow:
+      0 0 #e0a82e,
+      0 0 #e0a82e,
+      0 0 #e0a82e,
+      0 0 #e0a82e,
+      0 0 #e0a82e,
+      0 0 #e0a82e;
+  }
+  to {
+    box-shadow:
+      0 -22px 0 -2px #e0a82e00,
+      19px -11px 0 -2px #e0a82e00,
+      19px 11px 0 -2px #e0a82e00,
+      0 22px 0 -2px #e0a82e00,
+      -19px 11px 0 -2px #e0a82e00,
+      -19px -11px 0 -2px #e0a82e00;
+  }
+}
+.firework {
+  position: absolute;
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+  animation: firework 1.6s var(--d) ease-out infinite;
+}
+@keyframes firework {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-110px);
+  }
+}
+.emoji-pop {
+  animation: pop-in 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-plate {
+    transition: none;
+  }
+  .go *,
+  .gold-burst,
+  .firework,
+  .emoji-pop {
+    animation: none !important;
+  }
+}
