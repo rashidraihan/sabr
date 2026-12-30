@@ -1,6 +1,12 @@
 package com.rashidraihan.sabr;
 
 import android.content.Intent;
+import android.os.Build;
+import android.view.Window;
+import android.view.WindowManager;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -44,5 +50,26 @@ public class StickyPlugin extends Plugin {
         if (done != null) result.put("taskId", done);
         done = null;
         call.resolve(result);
+    }
+
+    /** Lets the celebration picture use the whole screen, behind the status bar. */
+    @PluginMethod
+    public void fullscreen(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            Window window = getActivity().getWindow();
+            if (Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams params = window.getAttributes();
+                params.layoutInDisplayCutoutMode = on
+                        ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                        : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+                window.setAttributes(params);
+            }
+            WindowCompat.setDecorFitsSystemWindows(window, !on);
+            WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, window.getDecorView());
+            if (on) bars.hide(WindowInsetsCompat.Type.statusBars());
+            else bars.show(WindowInsetsCompat.Type.statusBars());
+            call.resolve();
+        });
     }
 }

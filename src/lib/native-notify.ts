@@ -95,6 +95,7 @@ export function upcomingReminders(tasks: Task[], completions: Completion[], now:
 type StickyPlugin = {
   set(o: { items: ReturnType<typeof stickyItems> }): Promise<unknown>;
   takeDone(): Promise<{ taskId?: string }>;
+  fullscreen(o: { on: boolean }): Promise<unknown>;
 };
 
 const stickyPlugin = () =>
@@ -108,6 +109,15 @@ export async function takeStickyDone(): Promise<string | undefined> {
   } catch {
     return undefined;
   }
+}
+
+/** Hides or restores the phone's status bar (Android app only). */
+export function setFullscreen(on: boolean) {
+  void stickyPlugin()
+    ?.fullscreen?.({ on })
+    ?.catch(() => {
+      /* older app build */
+    });
 }
 
 /** Hands the sticky list to the app's own Android plugin (android-plugin/StickyPlugin.java). */

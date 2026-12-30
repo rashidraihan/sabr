@@ -8,6 +8,7 @@ import { RankBadge } from "@/components/app/RankBadge";
 import { useToday } from "@/hooks/use-today";
 import { completionsQuery, tasksQuery } from "@/lib/data";
 import { buzz } from "@/lib/buzz";
+import { setFullscreen } from "@/lib/native-notify";
 import { RANKS } from "@/lib/habits";
 import { currentStreak, restDays } from "@/lib/stats";
 
@@ -48,7 +49,10 @@ export function Celebration() {
 
   // No pop-up should sit on top of the big moment.
   useEffect(() => {
-    if (showing) toast.dismiss();
+    if (!showing) return;
+    toast.dismiss();
+    setFullscreen(true);
+    return () => setFullscreen(false);
   }, [showing]);
 
   if (!moment) return null;
@@ -58,7 +62,7 @@ export function Celebration() {
       type="button"
       autoFocus
       onClick={() => setMoments((m) => m.slice(1))}
-      className="celebrate fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3 overflow-hidden bg-black p-6 text-center text-white"
+      className="celebrate fixed inset-0 outline-none focus-visible:outline-none z-[100] flex flex-col items-center justify-center gap-3 overflow-hidden bg-black p-6 text-center text-white"
     >
       {Array.from({ length: 22 }, (_, i) => (
         <i

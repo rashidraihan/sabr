@@ -25,6 +25,21 @@ function nextArt(): string {
 
 type Scene = Layout & { src: string; contain: boolean };
 
+const TEXT_H = 0.26;
+
+/** Where the text starts so that it ends just above the first row with something in it. */
+function textTop(px: Uint8ClampedArray, w: number, h: number): number {
+  for (let y = 0; y < h; y++) {
+    let lit = 0;
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (px[i]! + px[i + 1]! + px[i + 2]! > 90) lit++;
+    }
+    if (lit > w * 0.04) return Math.max(0.04, y / h - TEXT_H - 0.01);
+  }
+  return 0.3;
+}
+
 function compose(img: HTMLImageElement, sw: number, sh: number): Scene {
   const w = 48;
   const h = Math.round((w * sh) / sw);
@@ -45,7 +60,11 @@ function compose(img: HTMLImageElement, sw: number, sh: number): Scene {
   const dw = img.width * scale;
   const dh = img.height * scale;
   ctx.drawImage(img, (w - dw) / 2, contain ? h - dh : (h - dh) / 2, dw, dh);
-  return { ...pickLayout(ctx.getImageData(0, 0, w, h).data, w, h), src: img.src, contain };
+  const px = ctx.getImageData(0, 0, w, h).data;
+  const layout = pickLayout(px, w, h);
+  // With empty black above the figure, bring the text down to sit just over it.
+  if (contain) layout.zone = { x: 0, y: textTop(px, w, h), w: 1, h: TEXT_H };
+  return { ...layout, src: img.src, contain };
 }
 
 export function CelebrationArt({ streak }: { streak: number }) {
