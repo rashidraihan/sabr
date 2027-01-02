@@ -37,6 +37,15 @@ export function Splash() {
     if (stage !== "on") setAppReady(true);
   }, [stage]);
 
+  // The page behind must not scroll (or show its scrollbar) while this covers it.
+  useEffect(() => {
+    if (stage === "gone") return;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [stage]);
+
   if (stage === "gone") return null;
 
   return (

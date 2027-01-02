@@ -13,6 +13,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppUpdatePlugin.class);
         registerPlugin(StickyPlugin.class);
         super.onCreate(savedInstanceState);
+        // No scroll indicator drawn over the opening screen or the full-screen pictures.
+        getBridge().getWebView().setVerticalScrollBarEnabled(false);
+        getBridge().getWebView().setHorizontalScrollBarEnabled(false);
 
         // System back on an item's edit screen returns to the previous screen, not out of the app.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
